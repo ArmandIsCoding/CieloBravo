@@ -35,4 +35,12 @@ El proyecto se desarrolla en español, desde los nombres de archivos y carpetas 
 
 En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
 
-Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). Mové el Pucará con las **flechas** o con **W, A, S y D**. Podés combinar dos direcciones para volar en diagonal. El avión se detiene al soltar las teclas y permanece dentro de la pantalla.
+Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en vuelo de crucero y la quebrada pasa hacia la izquierda.
+
+| Teclas | Qué pasa en el aire |
+| --- | --- |
+| **↑ / W** y **↓ / S** | El Pucará sube o baja e inclina la nariz en la dirección de la maniobra. |
+| **→ / D** | El avión acelera y se adelanta en la pantalla. El paisaje pasa más rápido y aumenta el giro de las dos hélices tripala. |
+| **← / A** | El avión frena, retrocede en la pantalla y la quebrada pasa más despacio. |
+
+Podés combinar dos direcciones. Al soltar las teclas, el Pucará se nivela y vuelve suavemente a su velocidad de crucero.
