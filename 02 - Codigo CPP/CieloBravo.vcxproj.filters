@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Código">
+      <UniqueIdentifier>{D7476B3E-E757-4036-81A4-CA67FAD025ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arte">
+      <UniqueIdentifier>{D8B1C6D6-3780-4AE5-AFFD-3E18334B833C}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Juego.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Dibujo.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Pucara.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Encuentro.cpp"><Filter>Código</Filter></ClCompile>
+    <ClInclude Include="src\Juego.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Dibujo.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Pucara.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\CuadrosDelPucara.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Encuentro.h"><Filter>Código</Filter></ClInclude>
+    <CopyFileToFolders Include="arte\AvionIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Bomba.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Disparo.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\HeliceTripala.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Impacto.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\AlabeoDelPucara.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <None Include="arte\Pucara.png;arte\PucaraVistaDorsal.png;arte\PucaraVistaVentral.png"><Filter>Arte</Filter></None>
+    <None Include="arte\PucaraVistasEnPlanta.png"><Filter>Arte</Filter></None>
+    <CopyFileToFolders Include="arte\QuebradaDeHumahuaca.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\TanqueIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Terraplen.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <None Include="README.md" />
+    <None Include="SFML.targets" />
+  </ItemGroup>
+</Project>

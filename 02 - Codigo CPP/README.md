@@ -1,0 +1,66 @@
+# Cielo Bravo en C++ y SFML
+
+Arrancás al mando de un Pucará gris claro, a ocho unidades sobre la pista de la Quebrada de Humahuaca. En la ventana inicial se ven 23 unidades de alto. La cámara anticipa la trepada y, a medida que ganás altura, los cerros salen de cuadro y aparecen otras capas de nubes. Podés seguir subiendo. En vuelo horizontal quedan dos tercios de pantalla delante de la nariz.
+
+![El Pucará completa medio rizo sobre la quebrada y vuelve a nivelar las alas.](capturas/VueloEnLaQuebrada.webp)
+
+## Abrir y jugar
+
+1. Abrí [CieloBravo.sln](CieloBravo.sln) en Visual Studio 2022 o 2026 con la carga de trabajo **Desarrollo para el escritorio con C++** y un SDK de Windows.
+2. Elegí **Debug | x64** y presioná **F5**. La primera compilación descarga SFML 3.1.0 y verifica el archivo con SHA-256. Las siguientes usan la copia local.
+3. Para ejecutar el juego por separado, compilá con **Release | x64** y abrí `bin\x64\Release\CieloBravo.exe`. Las DLL y la carpeta `arte` deben acompañar al ejecutable.
+
+| Control | Acción |
+| --- | --- |
+| **↑ / W** y **↓ / S** | Girás la nariz en sentido antihorario u horario. Sostené el giro para hacer un rizo. |
+| **→ / D** y **← / A** | Acelerás o frenás en tu rumbo actual. Al soltar volvés al crucero. |
+| **Espacio** | Mantenelo apretado para disparar. Cada tiro conserva el rumbo que tenía la nariz al salir. |
+| **B** | Soltás una bomba por pulsación. Hereda la velocidad del Pucará. |
+| **Esc** | Cerrás la demo. |
+
+También podés pilotear con el stick izquierdo. Al volver sobre la quebrada podés alcanzar a los rivales que dejaste atrás. Un impacto retira al rival de esa pasada. El siguiente continúa su marcha a su propia distancia. Si tocás el camino con el Pucará, reaparecés a la altura inicial.
+
+**Probá el medio rizo.** Desde crucero, mantené **↑** unos dos segundos y soltá cuando la nariz apunte hacia la izquierda, cerca del horizonte. El Pucará queda invertido durante la maniobra y gira sobre su eje longitudinal hasta recuperar la cabina arriba. Si volvés a tocar el mando, la animación continúa desde el ángulo y la velocidad de giro que ya tenía.
+
+**Probá el intercambio entre velocidad y altura.** Llevá la nariz a unos 30° por encima del horizonte y soltá el giro. Vas a ver cómo se acorta el avance sobre el paisaje. Con **D** podés sostener esa trepada. Apuntá después hacia abajo y seguí el terreno para ver cuánto recorrido ganás en una picada.
+
+## Seguir un cuadro en el depurador
+
+Poné un punto de interrupción con **F9** en la primera línea de [Juego::actualizar](src/Juego.cpp). Presioná **F5** y usá **F11** para entrar en la actualización del Pucará. Inspeccioná `mando`, `anguloDeCabeceo` y `velocidadDeVuelo` en **Variables locales**. Al girar, la nariz cambia de rumbo antes que la velocidad. La simulación avanza en pasos de 1/60 de segundo y limita el tiempo acumulado al continuar desde una pausa del depurador.
+
+| Archivo | Qué podés seguir |
+| --- | --- |
+| [main.cpp](src/main.cpp) | Ubica el arte junto al ejecutable e inicia el juego. |
+| [Juego.cpp](src/Juego.cpp) | Lee los controles, avanza la simulación, sigue al avión con la cámara y ordena el dibujo del cuadro. |
+| [Pucara.cpp](src/Pucara.cpp) | Calcula empuje, giro, inercia y pérdida de velocidad en trepada. Selecciona la pose, anima ambas hélices y detecta el contacto con el camino. |
+| [Encuentro.cpp](src/Encuentro.cpp) | Distribuye los aviones y los tanques a lo largo de la quebrada. En `lanzar` podés detenerte cuando sale un proyectil e inspeccionar su punto de partida y su velocidad. |
+| [Dibujo.cpp](src/Dibujo.cpp) | Carga las texturas, conserva sus pivotes y dibuja las capas del paisaje. El mundo del juego tiene Y hacia arriba. La conversión al eje de SFML ocurre al dibujar. |
+
+## Cómo se dibuja el Pucará
+
+La [plancha de alabeo](arte/AlabeoDelPucara.png) contiene 72 cuadros de 300 × 300 píxeles, con el mismo pivote y un paso de 5°. El [perfil original](arte/Pucara.png) y las [vistas desde arriba y abajo](arte/PucaraVistasEnPlanta.png) dan color a las distintas caras del avión. El cuadro 0 muestra el costado, el 18 muestra el dorso, el 36 muestra el costado opuesto con la cabina abajo y el 54 muestra el vientre.
+
+Para seguir la maniobra en Visual Studio, poné un punto de interrupción en `Pucara::actualizarAlabeo` e inspeccioná `anguloDeAlabeo` y `velocidadDeAlabeo`. El cabeceo rota el avión entero. Al dibujar, cada [hélice](arte/HeliceTripala.png) gira sobre el eje de su motor. Al cargar el atlas se mide la silueta de cada cuadro para que el contacto de las alas con la pista coincida con lo que ves.
+
+![Detalle de la recuperación desde vuelo invertido capturada con SFML.](capturas/RecuperacionDelPucara.webp)
+
+<details>
+<summary>Indicaciones de arte usadas con ImageGen</summary>
+
+La foto aportada fue la referencia del fuselaje, las alas y la librea. Se generaron las vistas de referencia y una hélice independiente con estas indicaciones. Para formar los 72 cuadros se proyectaron las vistas registradas alrededor del eje longitudinal.
+
+```text
+Use case: stylized-concept. Production art asset: ONE precisely registered transparent sprite atlas for an original 2D side-scrolling flight game. Use the attached photograph ONLY as the model sheet for the AIRCRAFT identity, shape, livery and cockpit. Generate a new illustration, not a photo cutout.
+Compose THREE separate complete sprites stacked vertically in ONE square atlas, with generous transparent horizontal gutters and margins. Same plane in every row, level, side-on, tail left and nose pointed exactly right, no yaw, no pitch, no perspective change, same nose-to-tail length and tail and nose x positions. An animator's turnaround sheet of one specific Argentine FMA IA-58 Pucará: slender light ivory/aluminium-gray fuselage, long two-seat inline stepped smoked-blue canopy ahead of the wing, tapered pointed nose, low straight wings with two wing-mounted turboprop nacelles and black small propeller spinners, single tall swept fin and high-set horizontal tail, small Argentine light-blue/white/light-blue fin flash, tiny Argentine roundels on wings, gear retracted. Original game pixel illustration: human-drawn, crisp restrained stepped edges, quiet gray-blue undersides, warm off-white highlight, charcoal outline only where needed, very clear silhouette when reduced to just 112px wide. Clean deliberate small clusters of color, no photorealism, no digital-painting haze, no fake lettering. Only black spinners on the engine nacelles, leave off the propeller blades and motion blur, the developer will overlay animated propellers. No nose propeller.
+Row 1 upper third: steady cruise, essentially level side elevation, very slight view down over near wing, tail at left with canopy above the centreline. Row 2 middle third: banked 30 degrees TOWARD the observer, see UPPER face of wing and canopy, near wing extends below fuselage and far wing above, face of wing still somewhat narrow. Row 3 lower third: banked 30 degrees AWAY, see shadowed UNDERSIDE and near wing above midline and far wing below it, still with upright tail and canopy on top. All three drawings are side elevations of the same rigid airframe rotating around its own longitudinal tail-to-nose axis, nose and tail remain horizontal; preserve the slender fuselage and same tandem canopy, tail and nose shape in all frames. Avoid head-on, 3/4 front, or flat top view. No captions, no labels, no grid, no separating lines, no shadows on backdrop. Real transparent background. Entire silhouette of each row visible, no cropped tails or wingtips.
+```
+
+```text
+Use case: stylized-concept. Create ONE transparent game sprite of a spinning assembly seen perfectly FACE ON: an aircraft three-bladed turboprop PROPELLER by itself, for a 2D illustration of the silver Argentine IA-58 Pucará. The hub is centred exactly at the geometrical middle of a square transparent canvas. Three matching long narrow tapered charcoal-gray blades spaced 120 degrees, one pointing straight up, the other two down and out. Small golden yellow paint band near the outer tip of each blade, a little bit of cool gray highlight on the leading edges. Compact dark charcoal round central hub. Quiet hand-pixelled style, crisp edges, simple flat shaded shapes, highly readable tiny. Symmetric propeller blade lengths. Show the whole silhouette with comfortable clear margins, no motion blur, no disc, no shadow, no background, no scenery, no plane, no engine or lettering. True transparency.
+```
+
+```text
+Use case: stylized-concept. Create a new orthographic turnaround texture atlas for the SAME Argentine IA-58 Pucará drawn in the supplied two reference sprites. Preserve the beautiful original steel/off-white fuselage and blue-grey canopy, the slim tandem two-place canopy, the single tail fin with high tailplane, blue and white Argentine roundels, the TWO nacelles in the wings and black spinners. Production texture art for a 2D arcade game. Need EXACT straight-down and straight-up views of the same rigid airplane to animate a barrel roll. A WIDE LANDSCAPE transparent 2:1 canvas, TWO large whole airplanes SIDE BY SIDE separated by a clean transparent gap; both noses face RIGHT, exactly horizontal. Each aircraft nearly fills its own square, wings up/down symmetrically in the square, fuselage horizontal. Left half of sheet: true 90-degree DORSAL PLAN view, as if camera were directly over the center looking straight down. The canopy is painted on centerline toward nose and roundels on wings. Right half: true 90-degree VENTRAL PLAN view of the same aircraft (camera directly below, belly up toward camera), identical wingspan, shape and dimensions, same nose direction to the right. Gray belly and wing undersides with hints of retracted gear doors; no cockpit drawn on belly. In both panels: medium-width low-mounted tapered straight wings extending to top and bottom of canvas, located at mid-fuselage; shorter horizontal tailplane at far left; twin distinct wing nacelles extend forward of the leading edge with black pointed spinners at about 70% of fuselage length, behind the tandem canopy; gear up. Wingspan approximately equal to the length of fuselage. Keep pixel illustration style reference, sharp readable grayscale panels with a dark blue-grey thin edge. No propeller blades, no propeller discs, no lettering, no labels, no grid or captions, no cast shadows, leave margins around wingtips, NO oblique or 3/4 views. The side-profile inputs are for identity and artistic style only; we already have the side view, do not repeat it. True transparent background.
+```
+
+</details>

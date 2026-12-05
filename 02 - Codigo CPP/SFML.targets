@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <VersionSFML>3.1.0</VersionSFML>
+    <CacheSFML>$(ProjectDir).dependencias</CacheSFML>
+    <RaizSFML>$(CacheSFML)\SFML-$(VersionSFML)</RaizSFML>
+    <ArchivoSFML>SFML-$(VersionSFML)-windows-vc17-64-bit.zip</ArchivoSFML>
+    <SufijoSFML Condition="'$(Configuration)' == 'Debug'">-d</SufijoSFML>
+  </PropertyGroup>
+  <Target Name="RestaurarSFML" BeforeTargets="PrepareForBuild"
+          Condition="!Exists('$(RaizSFML)\.listo')">
+    <Message Importance="high" Text="Descargando SFML $(VersionSFML) para Visual C++ x64..." />
+    <MakeDir Directories="$(CacheSFML)" />
+    <DownloadFile SourceUrl="https://github.com/SFML/SFML/releases/download/$(VersionSFML)/$(ArchivoSFML)"
+                  DestinationFolder="$(CacheSFML)" DestinationFileName="$(ArchivoSFML)" Retries="2" />
+    <VerifyFileHash File="$(CacheSFML)\$(ArchivoSFML)" Algorithm="SHA256"
+                    Hash="2D32D05591AE218EEAE67DA32C84435877DB52D6E276D60CC2CC9C8ADB5F4152" />
+    <Unzip SourceFiles="$(CacheSFML)\$(ArchivoSFML)" DestinationFolder="$(CacheSFML)"
+           Include="**/include/**/*;**/lib/sfml-*.lib;**/lib/sfml-main-d.pdb;**/bin/*.dll;**/license.md"
+           Exclude="**/lib/*-s.lib;**/lib/*-s-d.lib" />
+    <Touch Files="$(RaizSFML)\.listo" AlwaysCreate="true" />
+    <Delete Files="$(CacheSFML)\$(ArchivoSFML)" />
+  </Target>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(RaizSFML)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(RaizSFML)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-main$(SufijoSFML).lib;sfml-graphics$(SufijoSFML).lib;sfml-window$(SufijoSFML).lib;sfml-system$(SufijoSFML).lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="$(RaizSFML)\bin\sfml-graphics$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-window$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-system$(SufijoSFML)-3.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+      <Visible>false</Visible>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="$(RaizSFML)\license.md">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+      <DestinationFileName>Licencia-SFML.md</DestinationFileName>
+      <Visible>false</Visible>
+    </CopyFileToFolders>
+  </ItemGroup>
+</Project>

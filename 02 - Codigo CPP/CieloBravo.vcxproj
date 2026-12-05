@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{87539D32-C36E-477A-8505-1382FF0D42E2}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>CieloBravo</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <Import Project="SFML.targets" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <WarningLevel>Level4</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization Condition="'$(Configuration)' == 'Debug'">Disabled</Optimization>
+      <Optimization Condition="'$(Configuration)' == 'Release'">MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <CopyFileToFolders>
+      <DestinationFolders>$(OutDir)arte\</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\Juego.cpp" />
+    <ClCompile Include="src\Dibujo.cpp" />
+    <ClCompile Include="src\Pucara.cpp" />
+    <ClCompile Include="src\Encuentro.cpp" />
+    <ClInclude Include="src\Juego.h" />
+    <ClInclude Include="src\Dibujo.h" />
+    <ClInclude Include="src\Pucara.h" />
+    <ClInclude Include="src\CuadrosDelPucara.h" />
+    <ClInclude Include="src\Encuentro.h" />
+    <None Include="README.md" />
+    <None Include="SFML.targets" />
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="arte\AvionIngles.png" />
+    <CopyFileToFolders Include="arte\Bomba.png" />
+    <CopyFileToFolders Include="arte\Disparo.png" />
+    <CopyFileToFolders Include="arte\HeliceTripala.png" />
+    <CopyFileToFolders Include="arte\Impacto.png" />
+    <CopyFileToFolders Include="arte\AlabeoDelPucara.png" />
+    <None Include="arte\Pucara.png;arte\PucaraVistaDorsal.png;arte\PucaraVistaVentral.png" />
+    <None Include="arte\PucaraVistasEnPlanta.png" />
+    <CopyFileToFolders Include="arte\QuebradaDeHumahuaca.png" />
+    <CopyFileToFolders Include="arte\TanqueIngles.png" />
+    <CopyFileToFolders Include="arte\Terraplen.png" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
