@@ -1,56 +1,61 @@
 # Cielo Bravo
 
-![Cielo Bravo. Un Pucará sobrevuela los cerros de la Quebrada de Humahuaca, en Jujuy.](00%20-%20Arte/portada.png)
+![Portada de Cielo Bravo. Un IA-58 Pucará plateado vira sobre los cerros de la Quebrada de Humahuaca al atardecer.](00%20-%20Arte/galeria/portada-cielo-bravo.webp)
 
-**Cielo Bravo** es un juego de acción aérea en 2D con paisajes argentinos dibujados en píxeles. Volás de izquierda a derecha al mando de aeronaves inspiradas en modelos reales de la Fuerza Aérea Argentina y de la Aviación de Ejército. La campaña propone un nivel por cada una de las 23 provincias y una misión final en las islas Malvinas.
+**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. A tu altura se acerca otro avión. Más abajo, un tanque avanza junto al río. Podés enfrentarlos en la misma pasada o hacer medio rizo y volver desde el otro lado de la quebrada.
 
-El primer prototipo permite pilotear el Pucará sobre la Quebrada de Humahuaca, dispararle a un avión que viene de frente y soltar bombas sobre un tanque en movimiento. La campaña sigue en diseño. Tomamos de *Carpet Bombing* el gusto por el vuelo lateral y por tener que mirar el cielo y el suelo a la vez. El arte, los escenarios y las misiones se diseñan para Cielo Bravo.
+**Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
 
-## Una pasada sobre el Paraná
+## Una pasada por la quebrada
 
-![Vista lateral de Santa Fe. Un helicóptero argentino se cruza con un avión rival mientras un tanque avanza por el terraplén.](00%20-%20Arte/vuelo-en-santa-fe.png)
+![Captura animada de la demo SFML. El Pucará sale en crucero, trepa y completa medio rizo frente a los cerros.](02%20-%20Codigo%20CPP/capturas/VueloEnLaQuebrada.webp)
 
-En esta propuesta para **Santa Fe**, los sauces y una casa isleña sobre pilotes dan paso al río abierto. Desde la derecha entra un avión a tu altura. Debajo, un tanque viene de frente por el terraplén. Los dos llevan la bandera de Inglaterra, con la cruz roja de San Jorge sobre fondo blanco.
+En la trepada, la nariz gira antes de que la trayectoria termine de doblar. Si sostenés el ángulo, el Pucará pierde velocidad. Bajá la nariz y vas a ver cómo los cardones pasan cada vez más rápido por debajo del ala. La cámara deja espacio por delante del avión y sigue el ascenso hasta que los cerros ceden su lugar a las nubes.
 
-El encuentro cambia según lo que pilotes. Con el Pucará, la idea es que tengas que elegir entre ganar altura para enfrentar al avión o seguir bajo para bombardear el tanque en la misma pasada. Con el helicóptero, podés frenar sobre una isla para recoger a una tripulación mientras el avión rival se acerca.
-
-## Del avión real al dibujo
-
-| Aeronave propuesta | Qué conservar al dibujarla en pocos píxeles |
+| A la altura de los cardones | En lo alto del rizo |
 | --- | --- |
-| **IA-58 Pucará · Fuerza Aérea Argentina** | Una hélice en cada ala y una cabina alargada con un asiento detrás del otro. Es el avión de la portada, diseñado y construido en Córdoba. [Referencia del Ministerio de Defensa](https://www.argentina.gob.ar/noticias/autoridades-del-ministerio-de-defensa-brindaron-un-homenaje-al-sistema-de-armas-pucara-y) |
-| **Bell UH-1H · Aviación de Ejército** | El rotor de dos palas, la cabina de puertas anchas y los patines largos hacen reconocible su perfil en la escena del Paraná. [Fotografías del Ejército Argentino](https://www.argentina.gob.ar/node/489604) |
+| [![El Pucará cruza entre dos tanques en el terraplén y dos aviones que vuelan más alto.](00%20-%20Arte/galeria/captura-vuelo-bajo.webp)](00%20-%20Arte/galeria/captura-vuelo-bajo.webp) | [![El Pucará apunta la nariz hacia abajo entre las nubes. Otro avión pasa por debajo.](00%20-%20Arte/galeria/captura-altura.webp)](00%20-%20Arte/galeria/captura-altura.webp) |
 
-## De las provincias a Malvinas
+## El Pucará, cuadro a cuadro
 
-Queremos que puedas reconocer un nivel antes de que aparezca su nombre. En **Jujuy**, los cerros de la quebrada dibujan franjas de color detrás del Pucará. Para **Buenos Aires**, una idea del boceto es aprovechar la silueta de la fragata Libertad. Sus tres mástiles podrían asomar al entrar al puerto de Mar del Plata. El orden de las provincias y la aeronave de cada nivel siguen abiertos.
+![Ficha del IA-58 Pucará. La vista dorsal muestra los dos motores, el perfil deja ver la cabina en tándem y un detalle frontal muestra la hélice tripala.](00%20-%20Arte/galeria/lamina-pucara.webp)
 
-![Llegada a las islas Malvinas. Una aeronave cruza un cielo de nubes bajas sobre el mar y las lomas de pasto.](00%20-%20Arte/llegada-a-malvinas.png)
+La cabina en tándem, la cola alta y los dos motores identifican al IA-58 incluso cuando ocupa una parte pequeña de la pantalla. El dibujo del juego conserva el fuselaje gris claro y las marcas argentinas del avión de referencia. [El IA-58 Pucará en el Ministerio de Defensa](https://www.argentina.gob.ar/noticias/autoridades-del-ministerio-de-defensa-brindaron-un-homenaje-al-sistema-de-armas-pucara-y)
 
-Para la **misión final en Malvinas**, imaginamos unos segundos de vuelo sobre mar abierto antes de que asome la primera isla. La paleta pasa a azules fríos y pastos ocres. El sonido del viento y la aparición de la costa anuncian la llegada. La campaña cuenta una historia de ficción.
+![Seis cuadros del atlas separados por 60°. El Pucará pasa del perfil derecho al dorso, al perfil invertido y al vientre.](00%20-%20Arte/galeria/lamina-alabeo.webp)
 
-El proyecto se desarrolla en español, desde los nombres de archivos y carpetas hasta el código, los comentarios y los textos en pantalla.
+El alabeo tiene **72 cuadros**, uno cada **5°**. Para verlo en vuelo, mantené **↑** unos dos segundos desde el crucero y soltá cuando la nariz apunte hacia la izquierda. Primero vas a ver la cabina abajo. A mitad del giro se distinguen las dos escarapelas sobre las alas. Al terminar, el Pucará sigue hacia la izquierda con la cabina arriba. [Abrir el atlas completo a resolución original](02%20-%20Codigo%20CPP/arte/AlabeoDelPucara.png)
 
-## Abrir el proyecto en Unity
+![Detalle animado del medio giro. El Pucará sigue volando hacia la izquierda mientras recupera la posición de vuelo.](02%20-%20Codigo%20CPP/capturas/RecuperacionDelPucara.webp)
 
-En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
+## Los encuentros
 
-Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en crucero hacia la derecha. La cámara acompaña el vuelo por la quebrada y gana altura con el avión.
+![Sprites de la demo. El avión rival, el tanque del terraplén, el disparo, la bomba y el destello de impacto.](00%20-%20Arte/galeria/lamina-encuentros.webp)
 
-| Teclas | Qué pasa en el aire |
+Los aviones rivales vuelan a distintas alturas y los tanques siguen el camino. Los reconocés por la cruz roja de San Jorge. Si los dejás atrás, continúan su marcha. En esta captura, el Pucará ya está levantando la nariz. Cada disparo anterior conserva su rumbo y las dos bombas siguen cayendo hacia el terraplén.
+
+![Captura de la demo SFML. Una ráfaga dibuja la curva de la pasada y dos bombas caen a distinta altura sobre el camino.](00%20-%20Arte/galeria/captura-pasada.webp)
+
+| Control | En vuelo |
 | --- | --- |
-| **↑ / W** | Gira la nariz en sentido antihorario. Desde el rumbo inicial, empezás a trepar. |
-| **↓ / S** | Gira la nariz en sentido horario. Desde el rumbo inicial, empezás a bajar. |
-| **→ / D** y **← / A** | Acelerás o frenás en el rumbo que llevás. Al soltar, el motor vuelve al crucero. |
-| **Espacio** | Mantené la barra apretada para disparar. Cada tiro sale en la dirección de la nariz y conserva esa trayectoria aunque sigas girando. |
-| **B** | Tocá la tecla para soltar una bomba. Lleva la velocidad del avión al desprenderse y la gravedad curva su trayectoria. |
+| **↑ / W** y **↓ / S** | Girás la nariz. Sostené el giro para completar un rizo de 360°. |
+| **→ / D** y **← / A** | Acelerás o frenás. Al soltar, el motor vuelve al crucero. |
+| **Espacio** | Mantenelo apretado para disparar una ráfaga. |
+| **B** | Soltás una bomba por pulsación. |
+| **Esc** | Cerrás la demo de SFML. |
 
-Para ver el alabeo, tocá **↑**, soltá y después tocá **↓**. Cambia la cara del ala que queda a la vista y las hélices acompañan a sus motores. Si mantenés **Espacio** durante la maniobra, la ráfaga dibuja el cambio de rumbo mientras el avión todavía lleva impulso en la dirección anterior.
+## Del Paraná a Malvinas
 
-Podés sostener el giro para completar un rizo de **360°**. Si soltás cuando la nariz apunta hacia la izquierda, el avión termina el alabeo y vuelve con la cabina arriba. En una trepada pronunciada pierde velocidad y termina bajando la nariz. En picada gana velocidad: empezá a levantarlo con margen. Si choca contra el camino, aparece un destello y volvés a entrar en vuelo.
+La campaña está en diseño. La propuesta es recorrer las **23 provincias** y terminar con una misión de ficción en las islas Malvinas. En Santa Fe, los sauces y las casas sobre pilotes abren paso al río. Para Buenos Aires imaginamos los tres mástiles de la fragata Libertad asomando al entrar al puerto de Mar del Plata. En las islas, el primer indicio de tierra sería una loma ocre entre el mar y las nubes bajas.
 
-![Detalle de una pasada en Inicio. Al ladearse el Pucará se ven primero el lomo y después la panza gris. Al regresar, recupera la cabina arriba.](00%20-%20Arte/alabeo-del-pucara.webp)
+| Santa Fe · Concepto del Paraná | Malvinas · Concepto de la llegada |
+| --- | --- |
+| [![Un helicóptero cruza el Paraná junto a una casa isleña sobre pilotes.](00%20-%20Arte/galeria/concepto-parana.webp)](00%20-%20Arte/vuelo-en-santa-fe.png) | [![Una aeronave sobrevuela el mar frente a la costa de las islas Malvinas.](00%20-%20Arte/galeria/concepto-malvinas.webp)](00%20-%20Arte/llegada-a-malvinas.png) |
 
-El avión y el tanque con la cruz roja de San Jorge siguen su camino aunque salgan de pantalla. Si uno te pasa, podés volver por la quebrada, alcanzarlo y disparar en el regreso. Al acertarle aparece un destello y después entra su reemplazo desde la derecha.
+Para el **Bell UH-1H** imaginamos otro ritmo de vuelo. En el boceto de Santa Fe podría frenar sobre una isla para recoger a una tripulación mientras se acerca el avión rival. El vuelo lateral y la tensión de mirar el cielo y el suelo en la misma pasada toman inspiración de *Carpet Bombing*. [Referencia del Bell UH-1H en el Ejército Argentino](https://www.argentina.gob.ar/node/489604)
 
-[Ver la primera pasada con disparos y bombas](00%20-%20Arte/primera-pasada.gif)
+## El primer prototipo en Unity
+
+La escena original también se puede jugar. En Unity Hub elegí **Añadir desde disco**, seleccioná el proyecto y abrilo con **Unity 6000.6.12f1**. Cargá la escena **Inicio**, presioná **▶** y hacé clic en la vista **Juego**. [Proyecto Unity](02%20-%20Codigo/CieloBravo) · [Escena Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity) · [Primera pasada en el prototipo](00%20-%20Arte/primera-pasada.gif)
+
+El código, las explicaciones y los nombres de los recursos están en español. [Licencia del repositorio](LICENSE) · [Ficha de la portada](00%20-%20Arte/galeria/portada-cielo-bravo.txt)

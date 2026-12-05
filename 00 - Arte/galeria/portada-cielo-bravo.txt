@@ -1,0 +1,11 @@
+Cielo Bravo · Portada de la demo de Jujuy
+
+La ilustración se generó con ImageGen a partir de dos recursos del juego:
+  02 - Codigo CPP/arte/Pucara.png
+  02 - Codigo CPP/arte/QuebradaDeHumahuaca.png
+
+Indicación de arte original
+
+Portada horizontal panorámica 2.35:1 para el videojuego argentino original Cielo Bravo. Imagen 1: referencia obligatoria del protagonista, el IA-58 Pucará GRIS PLATA de cabina tándem, un solo empenaje alto, dos turbohélices en las alas con bujes negros, franjas celeste-blanca-celeste en la cola y pequeñas escarapelas argentinas; conservá silueta y librea. Imagen 2: la quebrada y su paleta de estratos como referencia del mundo.
+Dirección de arte: carátula de una edición física de un arcade argentino, ilustración de píxeles finos con la composición de un afiche litográfico de aviación de los años 70. Panorámica de la Quebrada de Humahuaca desde el aire, diagonales de montañas con estratos de terracota, coral y violeta profundo, un hilo de río celeste y cardones en primer plano, crepúsculo dorado contra un cielo azul petróleo. El Pucará, de aluminio blanco bien iluminado y alas en un suave alabeo, cruza en escorzo hacia la derecha en el centro-derecha, lo bastante cerca para distinguir las dos hélices con arcos de movimiento, cabina doble, cola azul y blanca y alas completas. Luz de borde cálida, fuselaje en plata fría. Proporciones correctas, sin tercer motor ni hélice en la nariz. Movimiento y relieve a través de formas gráficas nítidas, sutil trama de imprenta, valor tonal fuerte que se lee a tamaño pequeño.
+El nombre exacto en dos líneas 'CIELO' y 'BRAVO' ocupa la izquierda, en caracteres grandes marfil, rotulación geométrica itálica dibujada para este afiche con una pequeña sombra azul noche; deja margen de seguridad. Las letras deben leerse de inmediato. Sin subtítulo, ni otras palabras, ni sellos, insignias inventadas, logos de terceros, UI o marco. Sólo el título y una ilustración a sangre.
