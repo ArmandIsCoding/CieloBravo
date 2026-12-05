@@ -4,7 +4,7 @@
 
 **Cielo Bravo** es un juego de acción aérea en 2D con paisajes argentinos dibujados en píxeles. Volás de izquierda a derecha al mando de aeronaves inspiradas en modelos reales de la Fuerza Aérea Argentina y de la Aviación de Ejército. La campaña propone un nivel por cada una de las 23 provincias y una misión final en las islas Malvinas.
 
-Estamos en la etapa de concepto. Tomamos de *Carpet Bombing* el gusto por el vuelo lateral y por tener que mirar el cielo y el suelo a la vez. El arte, los escenarios y las misiones se diseñan para Cielo Bravo.
+El primer prototipo permite pilotear el Pucará sobre la Quebrada de Humahuaca. La campaña sigue en diseño. Tomamos de *Carpet Bombing* el gusto por el vuelo lateral y por tener que mirar el cielo y el suelo a la vez. El arte, los escenarios y las misiones se diseñan para Cielo Bravo.
 
 ## Una pasada sobre el Paraná
 
@@ -35,4 +35,4 @@ El proyecto se desarrolla en español, desde los nombres de archivos y carpetas 
 
 En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
 
-La escena inicial es [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity). Contiene la cámara principal y la luz global 2D.
+Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). Mové el Pucará con las **flechas** o con **W, A, S y D**. Podés combinar dos direcciones para volar en diagonal. El avión se detiene al soltar las teclas y permanece dentro de la pantalla.
