@@ -33,6 +33,6 @@ El proyecto se desarrolla en español, desde los nombres de archivos y carpetas 
 
 ## Abrir el proyecto en Unity
 
-En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Código/CieloBravo](02%20-%20C%C3%B3digo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
+En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
 
-La escena inicial es [Inicio](02%20-%20C%C3%B3digo/CieloBravo/Assets/Escenas/Inicio.unity). Contiene la cámara principal y la luz global 2D.
+La escena inicial es [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity). Contiene la cámara principal y la luz global 2D.
