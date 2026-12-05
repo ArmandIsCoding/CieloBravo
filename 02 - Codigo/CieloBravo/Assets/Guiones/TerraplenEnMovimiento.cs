@@ -4,11 +4,17 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class TerraplenEnMovimiento : MonoBehaviour
 {
+    public const float AlturaDelSuelo = -4.25f;
     public const float AlturaEnPantalla = 0.075f;
 
     private Camera camara;
     private SpriteRenderer tierra;
     private Vector2 medidaDeLaBaldosa;
+
+    public static float CentroMinimoDeCamara(float semialto)
+    {
+        return AlturaDelSuelo + semialto * (1f - 2f * AlturaEnPantalla);
+    }
 
     private void Awake()
     {
@@ -32,9 +38,8 @@ public sealed class TerraplenEnMovimiento : MonoBehaviour
         if (tierra.size != medidaDelCamino)
             tierra.size = medidaDelCamino;
         Vector3 centro = camara.transform.position;
-        float baseVisible = centro.y - camara.orthographicSize;
         transform.localScale = new Vector3(escala, escala, 1f);
         transform.position = new Vector3(centro.x - Mathf.Repeat(centro.x, anchoDeLaBaldosa),
-            baseVisible + altoDelCamino * 0.5f, transform.position.z);
+            AlturaDelSuelo - altoDelCamino * 0.5f, transform.position.z);
     }
 }

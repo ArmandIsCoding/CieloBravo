@@ -35,7 +35,7 @@ El proyecto se desarrolla en español, desde los nombres de archivos y carpetas 
 
 En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
 
-Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en crucero hacia la derecha. La cámara lo sigue a lo largo de la quebrada en los dos sentidos.
+Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en crucero hacia la derecha. La cámara acompaña el vuelo por la quebrada y gana altura con el avión.
 
 | Teclas | Qué pasa en el aire |
 | --- | --- |
@@ -45,9 +45,11 @@ Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets
 | **Espacio** | Mantené la barra apretada para disparar. Cada tiro sale en la dirección de la nariz y conserva esa trayectoria aunque sigas girando. |
 | **B** | Tocá la tecla para soltar una bomba. Lleva la velocidad del avión al desprenderse y la gravedad curva su trayectoria. |
 
-Para probar la puntería, mantené **Espacio** y tocá **↑**. Vas a ver cómo se abre la ráfaga a medida que gira la nariz. Soltá **↑** para mantener la diagonal. Desde el vuelo horizontal, mantené una tecla de giro unos **1,2 segundos** para dar media vuelta o **2,4 segundos** para completar los **360°**.
+Para ver el alabeo, tocá **↑**, soltá y después tocá **↓**. Cambia la cara del ala que queda a la vista y las hélices acompañan a sus motores. Si mantenés **Espacio** durante la maniobra, la ráfaga dibuja el cambio de rumbo mientras el avión todavía lleva impulso en la dirección anterior.
 
-![Captura de Inicio. El Pucará sigue disparando mientras gira y sale de la maniobra hacia la izquierda.](00%20-%20Arte/giro-y-punteria.gif)
+Podés sostener el giro para completar un rizo de **360°**. Si soltás cuando la nariz apunta hacia la izquierda, el avión termina el alabeo y vuelve con la cabina arriba. En una trepada pronunciada pierde velocidad y termina bajando la nariz. En picada gana velocidad: empezá a levantarlo con margen. Si choca contra el camino, aparece un destello y volvés a entrar en vuelo.
+
+![Detalle de una pasada en Inicio. Al ladearse el Pucará se ven primero el lomo y después la panza gris. Al regresar, recupera la cabina arriba.](00%20-%20Arte/alabeo-del-pucara.webp)
 
 El avión y el tanque con la cruz roja de San Jorge siguen su camino aunque salgan de pantalla. Si uno te pasa, podés volver por la quebrada, alcanzarlo y disparar en el regreso. Al acertarle aparece un destello y después entra su reemplazo desde la derecha.
 

@@ -4,10 +4,12 @@ using UnityEngine;
 [RequireComponent(typeof(Camera))]
 public sealed class SeguimientoDeVuelo : MonoBehaviour
 {
-    [SerializeField] private Transform avion;
+    [SerializeField] private ControlDeVuelo avion;
     [SerializeField, Range(0f, 0.8f)] private float margenHorizontal = 0.27f;
+    [SerializeField, Range(0f, 0.6f)] private float margenVertical = 0.25f;
 
     private Camera camara;
+    private float velocidadVertical;
 
     private void Awake()
     {
@@ -16,10 +18,26 @@ public sealed class SeguimientoDeVuelo : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Dentro del margen, la cámara queda quieta y se ve el recorrido del giro.
-        float margen = camara.orthographicSize * camara.aspect * margenHorizontal;
+        Vector3 posicion = avion.transform.position;
+        float semialto = camara.orthographicSize;
+        float margen = semialto * camara.aspect * margenHorizontal;
         Vector3 centro = transform.position;
-        centro.x = Mathf.Clamp(centro.x, avion.position.x - margen, avion.position.x + margen);
+        centro.x = Mathf.Clamp(centro.x, posicion.x - margen, posicion.x + margen);
+
+        // A baja altura se ve el camino; en la trepada dejamos aire por delante de la nariz.
+        float centroMinimo = TerraplenEnMovimiento.CentroMinimoDeCamara(semialto);
+        float anticipacion = Mathf.Clamp(avion.VelocidadDeVuelo.y * 0.16f, -semialto * 0.2f, semialto * 0.2f);
+        float objetivo = Mathf.Max(centroMinimo, posicion.y + anticipacion - semialto * margenVertical);
+        if (Mathf.Abs(posicion.y - centro.y) > semialto)
+        {
+            // Al reaparecer se recupera el avión en el mismo cuadro.
+            centro.y = objetivo;
+            velocidadVertical = 0f;
+        }
+        else
+        {
+            centro.y = Mathf.SmoothDamp(centro.y, objetivo, ref velocidadVertical, 0.22f);
+        }
         transform.position = centro;
     }
 }

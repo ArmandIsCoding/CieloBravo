@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class EnemigoDePrueba : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float velocidad = 1.5f;
-    [SerializeField, Range(0f, 1f)] private float alturaEnPantalla = 0.59f;
+    [SerializeField] private float alturaDeVuelo = 0.9f;
     [SerializeField] private TerraplenEnMovimiento camino;
     [SerializeField, Min(0f)] private float demoraInicial = 0.2f;
     [SerializeField, Min(0f)] private float demoraEntrePasadas = 1.3f;
@@ -48,9 +48,9 @@ public sealed class EnemigoDePrueba : MonoBehaviour
             zonaDeImpacto.enabled = true;
         }
 
-        float altura = camino != null ? TerraplenEnMovimiento.AlturaEnPantalla : alturaEnPantalla;
-        float apoyo = camino != null ? bordesDesdeElPivote.min.y : bordesDesdeElPivote.center.y;
-        posicion.y = centro.y + (2f * altura - 1f) * semialto - apoyo;
+        posicion.y = camino != null
+            ? TerraplenEnMovimiento.AlturaDelSuelo - bordesDesdeElPivote.min.y
+            : alturaDeVuelo - bordesDesdeElPivote.center.y;
         transform.position = posicion;
     }
 
