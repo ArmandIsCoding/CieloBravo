@@ -4,7 +4,7 @@
 
 **Cielo Bravo** es un juego de acción aérea en 2D con paisajes argentinos dibujados en píxeles. Volás de izquierda a derecha al mando de aeronaves inspiradas en modelos reales de la Fuerza Aérea Argentina y de la Aviación de Ejército. La campaña propone un nivel por cada una de las 23 provincias y una misión final en las islas Malvinas.
 
-El primer prototipo permite pilotear el Pucará sobre la Quebrada de Humahuaca. La campaña sigue en diseño. Tomamos de *Carpet Bombing* el gusto por el vuelo lateral y por tener que mirar el cielo y el suelo a la vez. El arte, los escenarios y las misiones se diseñan para Cielo Bravo.
+El primer prototipo permite pilotear el Pucará sobre la Quebrada de Humahuaca, dispararle a un avión que viene de frente y soltar bombas sobre un tanque en movimiento. La campaña sigue en diseño. Tomamos de *Carpet Bombing* el gusto por el vuelo lateral y por tener que mirar el cielo y el suelo a la vez. El arte, los escenarios y las misiones se diseñan para Cielo Bravo.
 
 ## Una pasada sobre el Paraná
 
@@ -42,5 +42,11 @@ Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets
 | **↑ / W** y **↓ / S** | El Pucará sube o baja e inclina la nariz en la dirección de la maniobra. |
 | **→ / D** | El avión acelera y se adelanta en la pantalla. El paisaje pasa más rápido y aumenta el giro de las dos hélices tripala. |
 | **← / A** | El avión frena, retrocede en la pantalla y la quebrada pasa más despacio. |
+| **Espacio** | Mantené la barra espaciadora apretada para disparar en la dirección de la nariz. |
+| **B** | Tocá la tecla para soltar una bomba. Avanza un poco mientras cae y podés soltar otra después de 0,35 segundos. |
 
 Podés combinar dos direcciones. Al soltar las teclas, el Pucará se nivela y vuelve suavemente a su velocidad de crucero.
+
+En la primera pasada, mantené la altura inicial para encontrarte de frente con el avión. Después, cuando el tanque se acerque por la derecha, tocá **B** un poco antes de pasar por encima. Los dos rivales llevan la cruz roja de San Jorge. Un destello marca el impacto y, después de una pausa, entra otro rival del mismo tipo.
+
+![Captura de la escena Inicio. El Pucará dispara al avión y suelta una bomba sobre el tanque en la misma pasada.](00%20-%20Arte/primera-pasada.gif)
