@@ -3,7 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public sealed class EnemigoDePrueba : MonoBehaviour
 {
-    [SerializeField, Min(0.1f)] private float velocidad = 4.2f;
+    [SerializeField, Min(0.1f)] private float velocidad = 1.5f;
     [SerializeField, Range(0f, 1f)] private float alturaEnPantalla = 0.59f;
     [SerializeField] private TerraplenEnMovimiento camino;
     [SerializeField, Min(0f)] private float demoraInicial = 0.2f;
@@ -29,19 +29,13 @@ public sealed class EnemigoDePrueba : MonoBehaviour
     private void FixedUpdate()
     {
         float semialto = camara.orthographicSize;
-        float semiancho = semialto * camara.aspect;
         Vector3 centro = camara.transform.position;
         Vector3 posicion = transform.position;
 
         if (imagen.enabled)
         {
-            float velocidadEnPantalla = velocidad + (camino != null ? camino.VelocidadActual : 0f);
-            posicion.x -= velocidadEnPantalla * Time.fixedDeltaTime;
-            if (posicion.x + bordesDesdeElPivote.max.x < centro.x - semiancho)
-            {
-                Ocultar(demoraEntrePasadas);
-                return;
-            }
+            // El rival continúa su recorrido aunque la cámara del jugador lo deje atrás.
+            posicion.x -= velocidad * Time.fixedDeltaTime;
         }
         else
         {
@@ -49,7 +43,7 @@ public sealed class EnemigoDePrueba : MonoBehaviour
             if (esperaRestante > 0f)
                 return;
 
-            posicion.x = centro.x + semiancho - bordesDesdeElPivote.min.x;
+            posicion.x = centro.x + semialto * camara.aspect - bordesDesdeElPivote.min.x;
             imagen.enabled = true;
             zonaDeImpacto.enabled = true;
         }

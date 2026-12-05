@@ -12,6 +12,7 @@ public sealed class ArmamentoDelPucara : MonoBehaviour
     [SerializeField] private Sprite imagenImpacto;
 
     private const float DuracionImpacto = 0.22f;
+    private const float VelocidadDelDisparo = 17f;
 
     private enum Tipo { Disparo, Bomba, Impacto }
 
@@ -105,12 +106,19 @@ public sealed class ArmamentoDelPucara : MonoBehaviour
         imagen.sprite = esBomba ? imagenBomba : imagenDisparo;
         float dimension = esBomba ? imagen.sprite.bounds.size.y : imagen.sprite.bounds.size.x;
         imagen.transform.localScale = Vector3.one * (0.58f / dimension);
-        imagen.transform.position = transform.TransformPoint(esBomba
-            ? new Vector3(0f, -0.42f, 0f) : new Vector3(1.4f, -0.1f, 0f));
-        imagen.transform.rotation = esBomba ? Quaternion.identity : transform.rotation;
+        if (esBomba)
+        {
+            imagen.transform.SetPositionAndRotation(transform.TransformPoint(0f, -0.42f, 0f), Quaternion.identity);
+            efecto.velocidad = vuelo.VelocidadDeVuelo + Vector2.down * 1.8f;
+        }
+        else
+        {
+            // La ráfaga toma el rumbo en la boca de salida. Cada disparo lo conserva en el mundo.
+            imagen.transform.SetPositionAndRotation(transform.TransformPoint(1.3f, -0.18f, 0f), transform.rotation);
+            efecto.velocidad = vuelo.DireccionDeVuelo * VelocidadDelDisparo;
+        }
         imagen.color = Color.white;
         efecto.tipo = tipo;
-        efecto.velocidad = esBomba ? new Vector2(1.4f * vuelo.FactorDeAvance, -1.8f) : (Vector2)transform.right * 17f;
         imagen.gameObject.SetActive(true);
     }
 
@@ -128,8 +136,8 @@ public sealed class ArmamentoDelPucara : MonoBehaviour
         Vector2 fin = inicio + efecto.velocidad * paso;
         float radio = esBomba ? 0.13f : 0.055f;
         float suelo = camara.ViewportToWorldPoint(new Vector3(0f, TerraplenEnMovimiento.AlturaEnPantalla, -camara.transform.position.z)).y;
-        bool tocaSuelo = esBomba && fin.y - radio <= suelo;
-        if (tocaSuelo)
+        bool tocaSuelo = fin.y - radio <= suelo;
+        if (tocaSuelo && inicio.y - radio > suelo)
             fin = Vector2.Lerp(inicio, fin, (inicio.y - suelo - radio) / (inicio.y - fin.y));
 
         Vector2 tramo = fin - inicio;

@@ -35,18 +35,20 @@ El proyecto se desarrolla en español, desde los nombres de archivos y carpetas 
 
 En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Codigo/CieloBravo](02%20-%20Codigo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
 
-Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en vuelo de crucero y la quebrada pasa hacia la izquierda.
+Para probar el vuelo, abrí la escena [Inicio](02%20-%20Codigo/CieloBravo/Assets/Escenas/Inicio.unity), presioná **▶** y hacé clic en la vista **Juego** (*Game*). El Pucará arranca en crucero hacia la derecha. La cámara lo sigue a lo largo de la quebrada en los dos sentidos.
 
 | Teclas | Qué pasa en el aire |
 | --- | --- |
-| **↑ / W** y **↓ / S** | El Pucará sube o baja e inclina la nariz en la dirección de la maniobra. |
-| **→ / D** | El avión acelera y se adelanta en la pantalla. El paisaje pasa más rápido y aumenta el giro de las dos hélices tripala. |
-| **← / A** | El avión frena, retrocede en la pantalla y la quebrada pasa más despacio. |
-| **Espacio** | Mantené la barra espaciadora apretada para disparar en la dirección de la nariz. |
-| **B** | Tocá la tecla para soltar una bomba. Avanza un poco mientras cae y podés soltar otra después de 0,35 segundos. |
+| **↑ / W** | Gira la nariz en sentido antihorario. Desde el rumbo inicial, empezás a trepar. |
+| **↓ / S** | Gira la nariz en sentido horario. Desde el rumbo inicial, empezás a bajar. |
+| **→ / D** y **← / A** | Acelerás o frenás en el rumbo que llevás. Al soltar, el motor vuelve al crucero. |
+| **Espacio** | Mantené la barra apretada para disparar. Cada tiro sale en la dirección de la nariz y conserva esa trayectoria aunque sigas girando. |
+| **B** | Tocá la tecla para soltar una bomba. Lleva la velocidad del avión al desprenderse y la gravedad curva su trayectoria. |
 
-Podés combinar dos direcciones. Al soltar las teclas, el Pucará se nivela y vuelve suavemente a su velocidad de crucero.
+Para probar la puntería, mantené **Espacio** y tocá **↑**. Vas a ver cómo se abre la ráfaga a medida que gira la nariz. Soltá **↑** para mantener la diagonal. Desde el vuelo horizontal, mantené una tecla de giro unos **1,2 segundos** para dar media vuelta o **2,4 segundos** para completar los **360°**.
 
-En la primera pasada, mantené la altura inicial para encontrarte de frente con el avión. Después, cuando el tanque se acerque por la derecha, tocá **B** un poco antes de pasar por encima. Los dos rivales llevan la cruz roja de San Jorge. Un destello marca el impacto y, después de una pausa, entra otro rival del mismo tipo.
+![Captura de Inicio. El Pucará sigue disparando mientras gira y sale de la maniobra hacia la izquierda.](00%20-%20Arte/giro-y-punteria.gif)
 
-![Captura de la escena Inicio. El Pucará dispara al avión y suelta una bomba sobre el tanque en la misma pasada.](00%20-%20Arte/primera-pasada.gif)
+El avión y el tanque con la cruz roja de San Jorge siguen su camino aunque salgan de pantalla. Si uno te pasa, podés volver por la quebrada, alcanzarlo y disparar en el regreso. Al acertarle aparece un destello y después entra su reemplazo desde la derecha.
+
+[Ver la primera pasada con disparos y bombas](00%20-%20Arte/primera-pasada.gif)

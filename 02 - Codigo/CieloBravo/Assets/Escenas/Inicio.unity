@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Cámara principal
   m_TagString: MainCamera
@@ -142,6 +143,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8edf3c13c8a45c0a3b98367629e5f8d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  avion: {fileID: 836001021}
+  margenHorizontal: 0.27
 --- !u!81 &519420029
 AudioListener:
   m_ObjectHideFlags: 0
@@ -380,8 +395,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c394d57481c4a1c8016895cb85641bb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  avion: {fileID: 836001023}
-  velocidadDeCrucero: 2.2
+  paralaje: 0.65
 --- !u!4 &836001011
 Transform:
   m_ObjectHideFlags: 0
@@ -555,11 +569,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a94203c9771a4e72bc73f767bdf6ad80, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  velocidad: 6
+  velocidadDeCrucero: 3.6
+  gradosPorSegundo: 150
   tiempoDeRespuesta: 0.35
   variacionDeAvance: 0.55
-  inclinacionVertical: 14
-  inclinacionPorEmpuje: 3
 --- !u!1 &836001030
 GameObject:
   m_ObjectHideFlags: 0
@@ -904,7 +917,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfc94c43c8164d5b836cb7d85f8f039b, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  velocidad: 4.2
+  velocidad: 1.5
   alturaEnPantalla: 0.59
   camino: {fileID: 0}
   demoraInicial: 0.2
@@ -1141,5 +1154,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d70ba770e2d94e25ba5329fa1a2f3431, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  avion: {fileID: 836001023}
-  velocidadDeCrucero: 2.7

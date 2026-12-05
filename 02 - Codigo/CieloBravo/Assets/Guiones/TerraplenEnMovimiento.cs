@@ -1,19 +1,14 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(40)]
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class TerraplenEnMovimiento : MonoBehaviour
 {
     public const float AlturaEnPantalla = 0.075f;
 
-    [SerializeField] private ControlDeVuelo avion;
-    [SerializeField, Min(0f)] private float velocidadDeCrucero = 2.7f;
-
     private Camera camara;
     private SpriteRenderer tierra;
     private Vector2 medidaDeLaBaldosa;
-    private float fraccionRecorrida;
-
-    public float VelocidadActual => velocidadDeCrucero * avion.FactorDeAvance;
 
     private void Awake()
     {
@@ -36,13 +31,10 @@ public sealed class TerraplenEnMovimiento : MonoBehaviour
         Vector2 medidaDelCamino = new Vector2((baldosasVisibles + 2) * medidaDeLaBaldosa.x, medidaDeLaBaldosa.y);
         if (tierra.size != medidaDelCamino)
             tierra.size = medidaDelCamino;
-        float distancia = VelocidadActual * Time.deltaTime;
-        fraccionRecorrida = Mathf.Repeat(fraccionRecorrida + distancia / anchoDeLaBaldosa, 1f);
-
         Vector3 centro = camara.transform.position;
         float baseVisible = centro.y - camara.orthographicSize;
         transform.localScale = new Vector3(escala, escala, 1f);
-        transform.position = new Vector3(centro.x - fraccionRecorrida * anchoDeLaBaldosa,
+        transform.position = new Vector3(centro.x - Mathf.Repeat(centro.x, anchoDeLaBaldosa),
             baseVisible + altoDelCamino * 0.5f, transform.position.z);
     }
 }

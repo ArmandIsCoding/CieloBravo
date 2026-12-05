@@ -1,14 +1,13 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(40)]
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class DesplazamientoDelPaisaje : MonoBehaviour
 {
-    [SerializeField] private ControlDeVuelo avion;
-    [SerializeField, Min(0f)] private float velocidadDeCrucero = 2.2f;
+    [SerializeField, Range(0f, 1f)] private float paralaje = 0.65f;
 
     private Camera camara;
     private Vector2 medidaDelDibujo;
-    private float avanceEnTramos;
 
     private void Awake()
     {
@@ -31,12 +30,10 @@ public sealed class DesplazamientoDelPaisaje : MonoBehaviour
         float anchoVisible = altoVisible * camara.aspect;
         float escala = Mathf.Max(altoVisible / medidaDelDibujo.y, anchoVisible / medidaDelDibujo.x);
         float anchoDelTramo = medidaDelDibujo.x * escala;
-        float distancia = velocidadDeCrucero * avion.FactorDeAvance * Time.deltaTime;
-        avanceEnTramos = Mathf.Repeat(avanceEnTramos + distancia / anchoDelTramo, 1f);
-
-        // Al completar un tramo, su copia ocupa exactamente el lugar del original.
         Vector3 centroCamara = camara.transform.position;
-        transform.position = new Vector3(centroCamara.x - avanceEnTramos * anchoDelTramo, centroCamara.y, transform.position.z);
+        // Al regresar a la misma coordenada vuelven a verse los mismos cerros.
+        float recorrido = Mathf.Repeat(centroCamara.x * paralaje, anchoDelTramo);
+        transform.position = new Vector3(centroCamara.x - recorrido, centroCamara.y, transform.position.z);
         transform.localScale = new Vector3(escala, escala, 1f);
     }
 }
