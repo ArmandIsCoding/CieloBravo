@@ -30,3 +30,9 @@ Queremos que puedas reconocer un nivel antes de que aparezca su nombre. En **Juj
 Para la **misión final en Malvinas**, imaginamos unos segundos de vuelo sobre mar abierto antes de que asome la primera isla. La paleta pasa a azules fríos y pastos ocres. El sonido del viento y la aparición de la costa anuncian la llegada. La campaña cuenta una historia de ficción.
 
 El proyecto se desarrolla en español, desde los nombres de archivos y carpetas hasta el código, los comentarios y los textos en pantalla.
+
+## Abrir el proyecto en Unity
+
+En Unity Hub, elegí **Proyectos → Añadir desde disco** y seleccioná la carpeta [02 - Código/CieloBravo](02%20-%20C%C3%B3digo/CieloBravo). Es la que contiene `Assets`, `Packages` y `ProjectSettings`. El proyecto usa la plantilla **Universal 2D** y el editor **6000.6.12f1**. Al abrirlo por primera vez, Unity descarga los paquetes e importa los recursos.
+
+La escena inicial es [Inicio](02%20-%20C%C3%B3digo/CieloBravo/Assets/Escenas/Inicio.unity). Contiene la cámara principal y la luz global 2D.

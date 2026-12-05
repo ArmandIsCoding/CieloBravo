@@ -1,0 +1,19 @@
+# Unity necesita los metadatos, los paquetes y la configuración al clonar el proyecto.
+!/Assets/**
+!/Packages/**
+!/ProjectSettings/**
+
+# Archivos locales que regeneran Unity y el editor de código.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Oo]bj/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+/Build/
+/Builds/
+/.vs/
+/*.csproj
+/*.sln
+/*.slnx
