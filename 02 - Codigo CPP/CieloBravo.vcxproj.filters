@@ -28,6 +28,9 @@
     <None Include="arte\Pucara.png;arte\PucaraVistaDorsal.png;arte\PucaraVistaVentral.png"><Filter>Arte</Filter></None>
     <None Include="arte\PucaraVistasEnPlanta.png"><Filter>Arte</Filter></None>
     <CopyFileToFolders Include="arte\QuebradaDeHumahuaca.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Serranias.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Pueblo.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Puna.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\TanqueIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Terraplen.png"><Filter>Arte</Filter></CopyFileToFolders>
     <None Include="README.md" />

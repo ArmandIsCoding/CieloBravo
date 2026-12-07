@@ -2,13 +2,17 @@
 
 ![Portada de Cielo Bravo. Un IA-58 Pucará plateado vira sobre los cerros de la Quebrada de Humahuaca al atardecer.](00%20-%20Arte/galeria/portada-cielo-bravo.webp)
 
-**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. A tu altura se acerca otro avión. Más abajo, un tanque avanza junto al río. Podés enfrentarlos en la misma pasada o hacer medio rizo y volver desde el otro lado de la quebrada.
+**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. A tu altura se acerca otro avión. Más abajo, un tanque avanza por el terraplén. Podés enfrentarlos en la misma pasada o hacer medio rizo y volver desde el otro lado de la quebrada.
 
 **Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
 
-## Una pasada por la quebrada
+## De los cerros de colores a la puna
 
-![Captura animada de la demo SFML. El Pucará sale en crucero, trepa y completa medio rizo frente a los cerros.](02%20-%20Codigo%20CPP/capturas/VueloEnLaQuebrada.webp)
+Las vetas claras y rojas de las serranías marcan el despegue. Más adelante aparecen los cardones, las terrazas de piedra y una feria al lado de la capilla del pueblo. Cuando los cerros bajan en el horizonte, el ripio de la Ruta 40 se pierde entre los pastos dorados de la puna.
+
+[![Tres capturas del primer nivel. A la izquierda, los estratos de las serranías. En el centro, el pueblo de la quebrada. A la derecha, la Ruta 40 en la puna.](02%20-%20Codigo%20CPP/capturas/PaisajesDeJujuy.webp)](02%20-%20Codigo%20CPP/capturas/PaisajesDeJujuy.webp)
+
+![El Pucará recorre los tres paisajes del primer nivel de la demo SFML.](02%20-%20Codigo%20CPP/capturas/VueloEnLaQuebrada.webp)
 
 En la trepada, la nariz gira antes de que la trayectoria termine de doblar. Si sostenés el ángulo, el Pucará pierde velocidad. Bajá la nariz y vas a ver cómo los cardones pasan cada vez más rápido por debajo del ala. La cámara deja espacio por delante del avión y sigue el ascenso hasta que los cerros ceden su lugar a las nubes.
 

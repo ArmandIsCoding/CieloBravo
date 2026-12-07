@@ -28,6 +28,9 @@ sf::Vector2i esquinaDelCuadro(int cuadro)
 // Mismo orden que Imagen. El atlas contiene un giro de 360° en ocho filas.
 constexpr DatosDeImagen catalogo[] = {
     {"QuebradaDeHumahuaca.png", {2061, 763}, 76.f, {0.5f, 0.5f}},
+    {"Serranias.png", {1024, 480}, 30.f, {0.5f, 0.f}},
+    {"Pueblo.png", {1024, 480}, 30.f, {0.5f, 0.f}},
+    {"Puna.png", {1024, 480}, 30.f, {0.5f, 0.f}},
     {"Terraplen.png", {172, 27}, 36.f, {0.5f, 0.5f}},
     {"AlabeoDelPucara.png", {ladoCuadro, ladoCuadro}, pixelesDelPucaraPorUnidad, {0.5f, 0.5f}},
     {"HeliceTripala.png", {165, 165}, 190.f, {0.5f, 0.5f}},
@@ -157,23 +160,6 @@ void Dibujo::proyectado(Imagen imagen, sf::Vector2f posicion, sf::Vector2f ejeX,
     destino.draw(figura, alMundo);
 }
 
-void Dibujo::dibujarTramo(sf::Vector2f centro)
-{
-    const auto i = static_cast<std::size_t>(Imagen::QuebradaDeHumahuaca);
-    const auto& datos = catalogo[i];
-    const auto tamano = medida(Imagen::QuebradaDeHumahuaca);
-    sprite(Imagen::QuebradaDeHumahuaca, centro);
-
-    // La nube se corta entre x=882 y x=960 en el borde del PNG. La punta de
-    // otra nube de la misma lámina tiene ese ancho y completa su silueta.
-    sf::Sprite cima(texturas[i], sf::IntRect({1177, 297}, {82, 12}));
-    const float pixel = 1.f / datos.pixelesPorUnidad;
-    cima.setPosition({centro.x - tamano.x / 2.f + 880.f * pixel,
-                      -centro.y - tamano.y / 2.f - 12.f * pixel});
-    cima.setScale({pixel, pixel});
-    destino.draw(cima);
-}
-
 void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
 {
     // Las piezas conservan sus medidas en el mundo, incluso en ventanas muy anchas.
@@ -190,12 +176,6 @@ void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
     const auto terraplen = medida(Imagen::Terraplen);
     const float pieDeVista = camara.y - vista.y / 2.f;
     const float techoDeVista = camara.y + vista.y / 2.f;
-    const auto quebrada = medida(Imagen::QuebradaDeHumahuaca);
-    const float pieDelPaisaje = alturaDelSuelo + std::max(0.f, pieDeVista - alturaDelSuelo) * 0.45f;
-    if (pieDelPaisaje + quebrada.y + 0.2f >= pieDeVista)
-        recorrerTramos(quebrada.x, 0.65f, 0.f, [&](float x, int) {
-            dibujarTramo({x, pieDelPaisaje + quebrada.y / 2.f});
-        });
 
     // Las filas están ancladas en el cielo. Cuando se asciende, las nubes pasan
     // hacia abajo y entran otras por arriba. Al descender vuelven las mismas.
@@ -246,6 +226,18 @@ void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
         {{izquierda, -pieDeVista}, tinteBajo}, {{derecha, -pieDeVista}, tinteBajo}
     };
     destino.draw(cielo, 4, sf::PrimitiveType::TriangleStrip);
+
+    // Las tres láminas comparten sus bordes y el pie del valle. El índice
+    // depende de la posición en el mundo, también cuando se vuela hacia el oeste.
+    constexpr std::array recorrido{Imagen::Serranias, Imagen::Pueblo, Imagen::Puna};
+    constexpr int cantidadDePaisajes = static_cast<int>(recorrido.size());
+    const auto tramo = medida(recorrido.front());
+    const float pieDelPaisaje = alturaDelSuelo + std::max(0.f, pieDeVista - alturaDelSuelo) * 0.45f;
+    if (pieDelPaisaje + tramo.y >= pieDeVista)
+        recorrerTramos(tramo.x, 0.75f, 0.f, [&](float x, int indice) {
+            const int orden = (indice % cantidadDePaisajes + cantidadDePaisajes) % cantidadDePaisajes;
+            sprite(recorrido[orden], {x, pieDelPaisaje});
+        });
 
     if (pieDeVista < alturaDelSuelo)
         recorrerTramos(terraplen.x, 1.f, 0.f, [&](float x, int) {

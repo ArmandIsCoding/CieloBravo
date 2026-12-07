@@ -7,7 +7,7 @@
 
 enum class Imagen
 {
-    QuebradaDeHumahuaca, Terraplen,
+    QuebradaDeHumahuaca, Serranias, Pueblo, Puna, Terraplen,
     AlabeoDelPucara, HeliceTripala,
     AvionIngles, TanqueIngles, Disparo, Bomba, Impacto, Cantidad
 };
@@ -31,7 +31,6 @@ public:
                     sf::Vector2f ejeY, sf::Color color = sf::Color::White);
 
 private:
-    void dibujarTramo(sf::Vector2f centro);
     void medirPoses(const sf::Image& atlas);
     sf::RenderTarget& destino;
     PosesDelPucara poses{};

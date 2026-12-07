@@ -75,6 +75,9 @@
     <None Include="arte\Pucara.png;arte\PucaraVistaDorsal.png;arte\PucaraVistaVentral.png" />
     <None Include="arte\PucaraVistasEnPlanta.png" />
     <CopyFileToFolders Include="arte\QuebradaDeHumahuaca.png" />
+    <CopyFileToFolders Include="arte\Serranias.png" />
+    <CopyFileToFolders Include="arte\Pueblo.png" />
+    <CopyFileToFolders Include="arte\Puna.png" />
     <CopyFileToFolders Include="arte\TanqueIngles.png" />
     <CopyFileToFolders Include="arte\Terraplen.png" />
   </ItemGroup>

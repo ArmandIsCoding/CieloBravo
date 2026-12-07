@@ -2,7 +2,9 @@
 
 Arrancás al mando de un Pucará gris claro, a ocho unidades sobre la pista de la Quebrada de Humahuaca. En la ventana inicial se ven 23 unidades de alto. La cámara anticipa la trepada y, a medida que ganás altura, los cerros salen de cuadro y aparecen otras capas de nubes. Podés seguir subiendo. En vuelo horizontal quedan dos tercios de pantalla delante de la nariz.
 
-![El Pucará completa medio rizo sobre la quebrada y vuelve a nivelar las alas.](capturas/VueloEnLaQuebrada.webp)
+Si seguís hacia la derecha, los cerros estriados dan paso a un pueblo con cardones y puestos de tejidos. Después el horizonte se abre y aparece el mojón de la Ruta 40 entre los pastos de la puna. Si das media vuelta, vas a reconocer esos mismos lugares en orden inverso.
+
+![El Pucará recorre las serranías, el pueblo y la puna.](capturas/VueloEnLaQuebrada.webp)
 
 ## Abrir y jugar
 
@@ -35,6 +37,8 @@ Poné un punto de interrupción con **F9** en la primera línea de [Juego::actua
 | [Pucara.cpp](src/Pucara.cpp) | Calcula empuje, giro, inercia y pérdida de velocidad en trepada. Selecciona la pose, anima ambas hélices y detecta el contacto con el camino. |
 | [Encuentro.cpp](src/Encuentro.cpp) | Distribuye los aviones y los tanques a lo largo de la quebrada. En `lanzar` podés detenerte cuando sale un proyectil e inspeccionar su punto de partida y su velocidad. |
 | [Dibujo.cpp](src/Dibujo.cpp) | Carga las texturas, conserva sus pivotes y dibuja las capas del paisaje. El mundo del juego tiene Y hacia arriba. La conversión al eje de SFML ocurre al dibujar. |
+
+En `Dibujo::paisaje`, el arreglo `recorrido` ordena las tres láminas. Comparten el borde inferior y un cielo transparente que deja ver las nubes del juego. [Serranías](arte/Serranias.png) · [Pueblo](arte/Pueblo.png) · [Puna](arte/Puna.png) · [Indicaciones de arte](../00%20-%20Arte/galeria/paisajes-de-jujuy.txt)
 
 ## Cómo se dibuja el Pucará
 
