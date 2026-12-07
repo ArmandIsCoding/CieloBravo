@@ -6,6 +6,12 @@
 
 **Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
 
+## Vuelo rasante con fuego cruzado
+
+[![Grabación de la demo. El Pucará acelera a ras del terraplén, levanta polvo y despliega el aerofreno mientras las tropas intercambian disparos.](02%20-%20Codigo%20CPP/capturas/VueloRasante.webp)](02%20-%20Codigo%20CPP/capturas/VueloRasante.webp)
+
+Mirá la barra celeste en la esquina superior izquierda. Con **MOTOR +** crece y los cardones pasan cada vez más rápido. Cerca del segundo cinco aparece **AEROFRENO**. La barra se acorta y el Pucará sigue avanzando entre las trazadoras.
+
 ## De los cerros de colores a la puna
 
 Las vetas claras y rojas de las serranías marcan el despegue. Más adelante aparecen los cardones, las terrazas de piedra y una feria al lado de la capilla del pueblo. Cuando los cerros bajan en el horizonte, el ripio de la Ruta 40 se pierde entre los pastos dorados de la puna.
@@ -14,7 +20,7 @@ Las vetas claras y rojas de las serranías marcan el despegue. Más adelante apa
 
 ![El Pucará recorre los tres paisajes del primer nivel de la demo SFML.](02%20-%20Codigo%20CPP/capturas/VueloEnLaQuebrada.webp)
 
-En la trepada, la nariz gira antes de que la trayectoria termine de doblar. Si sostenés el ángulo, el Pucará pierde velocidad. Bajá la nariz y vas a ver cómo los cardones pasan cada vez más rápido por debajo del ala. La cámara deja espacio por delante del avión y sigue el ascenso hasta que los cerros ceden su lugar a las nubes.
+En una picada, los cardones pasan cada vez más rápido por debajo del ala. Levantá la nariz con tiempo y mirá el velocímetro. El Pucará entra en la trepada con la velocidad que juntaste en la bajada y la va gastando a medida que subís. La marca blanca indica la velocidad de crucero.
 
 | A la altura de los cardones | En lo alto del rizo |
 | --- | --- |
@@ -36,16 +42,18 @@ El alabeo tiene **72 cuadros**, uno cada **5°**. Para verlo en vuelo, mantené 
 
 ![Sprites de la demo. El avión rival, el tanque del terraplén, el disparo, la bomba y el destello de impacto.](00%20-%20Arte/galeria/lamina-encuentros.webp)
 
-Los aviones rivales vuelan a distintas alturas y los tanques siguen el camino. Los reconocés por la cruz roja de San Jorge. Si los dejás atrás, continúan su marcha. En esta captura, el Pucará ya está levantando la nariz. Cada disparo anterior conserva su rumbo y las dos bombas siguen cayendo hacia el terraplén.
+En vuelo rasante, el paso del Pucará levanta una polvareda sobre el terraplén. Entre los cardones avanzan dos bandos. Los soldados con banda celeste te cubren con trazadoras finas del mismo color. Los de casco oscuro y banda roja atacan a tus tropas y también al Pucará si pasa cerca.
 
-![Captura de la demo SFML. Una ráfaga dibuja la curva de la pasada y dos bombas caen a distinta altura sobre el camino.](00%20-%20Arte/galeria/captura-pasada.webp)
+Un anillo ámbar anticipa el fuego rival. Los aviones abren un abanico de tres disparos y los tanques sueltan tiros individuales. Los proyectiles hostiles tienen forma de rombo coral. Si uno alcanza el centro del fuselaje, se apaga una de las tres luces de integridad del tablero.
+
+![El Pucará remonta sobre la Ruta 40. Las ráfagas se distinguen por la separación entre los grupos de disparos y tres bombas dejan estelas curvas a distintas alturas.](00%20-%20Arte/galeria/captura-pasada.webp)
 
 | Control | En vuelo |
 | --- | --- |
 | **↑ / W** y **↓ / S** | Girás la nariz. Sostené el giro para completar un rizo de 360°. |
-| **→ / D** y **← / A** | Acelerás o frenás. Al soltar, el motor vuelve al crucero. |
-| **Espacio** | Mantenelo apretado para disparar una ráfaga. |
-| **B** | Soltás una bomba por pulsación. |
+| **→ / D** y **← / A** | Hacia la nariz, acelerás. Hacia la cola, desplegás el aerofreno y seguís avanzando más despacio. Al dar media vuelta se invierten las teclas. |
+| **Espacio** | Un toque dispara una ráfaga de cuatro. Mantené la barra para repetir. Después de tres ráfagas, el cargador se recarga solo en 1,4 segundos. |
+| **B** | Soltás una bomba que se adelanta al avión y deja una estela corta al curvarse hacia el suelo. |
 | **Esc** | Cerrás la demo de SFML. |
 
 ## Del Paraná a Malvinas

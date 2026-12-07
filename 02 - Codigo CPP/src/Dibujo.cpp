@@ -38,7 +38,9 @@ constexpr DatosDeImagen catalogo[] = {
     {"TanqueIngles.png", {320, 122}, 117.f, {0.5f, 0.5f}},
     {"Disparo.png", {25, 6}, 32.f, {0.5f, 0.5f}},
     {"Bomba.png", {16, 22}, 32.f, {0.5f, 0.5f}},
-    {"Impacto.png", {33, 33}, 32.f, {0.5f, 0.5f}}
+    {"Impacto.png", {33, 33}, 32.f, {0.5f, 0.5f}},
+    {"Tropas.png", {40, 36}, 36.f, {0.5f, 0.f}},
+    {"Trazadoras.png", {21, 13}, 34.f, {0.5f, 0.5f}}
 };
 static_assert(std::size(catalogo) == static_cast<std::size_t>(Imagen::Cantidad));
 }
@@ -121,15 +123,54 @@ void Dibujo::medirPoses(const sf::Image& atlas)
     }
 }
 
-void Dibujo::pucara(int cuadro, sf::Vector2f posicion, float rumbo)
+void Dibujo::pucara(int cuadro, sf::Vector2f posicion, float rumbo, sf::Color color)
 {
     const sf::IntRect recorte(esquinaDelCuadro(cuadro), {ladoCuadro, ladoCuadro});
     sf::Sprite avion(texturas[static_cast<std::size_t>(Imagen::AlabeoDelPucara)], recorte);
     avion.setOrigin({ladoCuadro / 2.f, ladoCuadro / 2.f});
     avion.setPosition({posicion.x, -posicion.y});
     avion.setRotation(sf::degrees(-rumbo));
+    avion.setColor(color);
     avion.setScale({1.f / pixelesDelPucaraPorUnidad, 1.f / pixelesDelPucaraPorUnidad});
     destino.draw(avion);
+}
+
+void Dibujo::tropa(sf::Vector2f pies, bool amiga, bool derecha, int cuadro)
+{
+    const auto i = static_cast<std::size_t>(Imagen::Tropas);
+    const auto celda = catalogo[i].pixeles;
+    sf::Sprite soldado(texturas[i], sf::IntRect({celda.x * cuadro, amiga ? 0 : celda.y}, celda));
+    soldado.setOrigin({celda.x / 2.f, static_cast<float>(celda.y)});
+    soldado.setPosition({pies.x, -pies.y});
+    const float pixel = 1.f / catalogo[i].pixelesPorUnidad;
+    soldado.setScale({derecha ? pixel : -pixel, pixel});
+    destino.draw(soldado);
+}
+
+void Dibujo::tiroDeBando(sf::Vector2f centro, float grados, bool aliado)
+{
+    const auto i = static_cast<std::size_t>(Imagen::Trazadoras);
+    const auto celda = catalogo[i].pixeles;
+    sf::Sprite trazo(texturas[i], sf::IntRect({aliado ? 0 : celda.x, 0}, celda));
+    trazo.setOrigin(sf::Vector2f(celda) / 2.f);
+    trazo.setPosition({centro.x, -centro.y});
+    trazo.setRotation(sf::degrees(-grados));
+    const float pixel = 1.f / catalogo[i].pixelesPorUnidad;
+    trazo.setScale({pixel, pixel});
+    destino.draw(trazo);
+}
+
+void Dibujo::avisoDeDisparo(sf::Vector2f centro, float intensidad)
+{
+    const float avance = std::clamp(intensidad, 0.f, 1.f);
+    const float radio = 0.52f - 0.34f * avance;
+    sf::CircleShape anillo(radio, 12);
+    anillo.setOrigin({radio, radio});
+    anillo.setPosition({centro.x, -centro.y});
+    anillo.setFillColor(sf::Color::Transparent);
+    anillo.setOutlineColor(sf::Color(255, 217, 140, static_cast<std::uint8_t>(120.f + 135.f * avance)));
+    anillo.setOutlineThickness(0.04f + 0.025f * avance);
+    destino.draw(anillo);
 }
 
 sf::Vector2f Dibujo::medida(Imagen imagen)
@@ -158,6 +199,25 @@ void Dibujo::proyectado(Imagen imagen, sf::Vector2f posicion, sf::Vector2f ejeX,
                                 -ejeX.y, ejeY.y, -posicion.y,
                                 0.f, 0.f, 1.f);
     destino.draw(figura, alMundo);
+}
+
+void Dibujo::estelaDeBomba(std::span<const sf::Vector2f> puntos)
+{
+    if (puntos.size() < 2)
+        return;
+    sf::VertexArray cinta(sf::PrimitiveType::TriangleStrip, puntos.size() * 2);
+    for (std::size_t i = 0; i < puntos.size(); ++i)
+    {
+        const auto anterior = puntos[i > 0 ? i - 1 : i];
+        const auto siguiente = puntos[std::min(i + 1, puntos.size() - 1)];
+        const auto tramo = siguiente - anterior;
+        const float fraccion = static_cast<float>(i) / static_cast<float>(puntos.size() - 1);
+        const auto normal = tramo.perpendicular() * ((0.018f + 0.047f * fraccion) / std::max(tramo.length(), 0.001f));
+        const sf::Color vapor(246, 234, 203, static_cast<std::uint8_t>(150.f * fraccion));
+        cinta[2 * i]     = {{puntos[i].x + normal.x, -puntos[i].y - normal.y}, vapor};
+        cinta[2 * i + 1] = {{puntos[i].x - normal.x, -puntos[i].y + normal.y}, vapor};
+    }
+    destino.draw(cinta);
 }
 
 void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)

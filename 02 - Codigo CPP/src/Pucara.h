@@ -10,27 +10,36 @@ class Pucara
 {
 public:
     static constexpr float alturaInicial = 3.75f;
+    static constexpr float velocidadDeCrucero = 8.4f;
+    static constexpr float velocidadMaxima = 24.5f;
+    static constexpr int integridadMaxima = 3;
     explicit Pucara(const PosesDelPucara& poses) : posesDeAlabeo(poses) {}
 
-    // El paso se expresa en segundos. El contacto sólo se devuelve en el instante del choque.
+    // El paso se expresa en segundos. X positivo acelera; X negativo despliega el aerofreno.
+    // El contacto sólo se devuelve en el instante del choque.
     std::optional<sf::Vector2f> actualizar(float paso, sf::Vector2f mando);
     void dibujar(Dibujo& dibujo) const;
 
     sf::Vector2f posicion() const { return centro; }
     sf::Vector2f velocidad() const { return velocidadDeVuelo; }
     sf::Vector2f direccion() const;
+    // Cerca de la vertical se conserva el último sentido horizontal del fuselaje.
+    float potenciaSegunRumbo(float ejeHorizontal) const { return ejeHorizontal * sentidoHorizontal; }
+    float nivelDeAcelerador() const { return empuje; }
+    float aperturaDeAerofreno() const { return aerofreno; }
     float rumbo() const { return anguloDeCabeceo; }
     bool enVuelo() const { return esperaTrasElChoque <= 0.f; }
+    int integridad() const { return estructura; }
+    bool recibirImpacto();
 
     // Usa el mismo pivote y orientación que el dibujo para ubicar las bocas de salida.
     sf::Vector2f anclaje(sf::Vector2f punto) const;
 
 private:
-    static constexpr float velocidadDeCrucero = 5.2f;
-
     void avanzar(float paso, sf::Vector2f mando);
     void actualizarAlabeo(float paso, float mandoDeGiro);
     int cuadroDeAlabeo() const;
+    void iniciarReaparicion();
     void reaparecer();
     sf::Vector2f puntoInferior() const;
 
@@ -39,9 +48,12 @@ private:
     float anguloDeCabeceo = 0.f;
     float rapidez = velocidadDeCrucero;
     float empuje = 0.f;
+    float aerofreno = 0.f;
     float velocidadDeGiro = 0.f;
     float sentidoHorizontal = 1.f;
     float esperaTrasElChoque = 0.f;
+    int estructura = integridadMaxima;
+    float proteccionRestante = 0.f;
     bool enPerdida = false;
 
     const PosesDelPucara& posesDeAlabeo;

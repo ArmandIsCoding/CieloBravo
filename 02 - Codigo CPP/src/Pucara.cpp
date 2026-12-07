@@ -44,6 +44,7 @@ std::optional<sf::Vector2f> Pucara::actualizar(float paso, sf::Vector2f mando)
         return std::nullopt;
     }
 
+    proteccionRestante = std::max(0.f, proteccionRestante - paso);
     avanzar(paso, mando);
     actualizarAlabeo(paso, mando.y);
 
@@ -52,14 +53,34 @@ std::optional<sf::Vector2f> Pucara::actualizar(float paso, sf::Vector2f mando)
         return std::nullopt;
     centro.y += alturaDelSuelo - contacto.y;
     contacto.y = alturaDelSuelo;
+    iniciarReaparicion();
+    return contacto;
+}
+
+bool Pucara::recibirImpacto()
+{
+    if (!enVuelo() || proteccionRestante > 0.f)
+        return false;
+    if (--estructura == 0)
+        iniciarReaparicion();
+    else
+        proteccionRestante = 1.15f;
+    return true;
+}
+
+void Pucara::iniciarReaparicion()
+{
+    estructura = 0;
     esperaTrasElChoque = 0.85f;
     velocidadDeVuelo = {};
-    return contacto;
+    empuje = 0.f;
+    aerofreno = 0.f;
 }
 
 void Pucara::avanzar(float paso, sf::Vector2f mando)
 {
-    empuje = acercar(empuje, mando.x, paso / 0.35f);
+    empuje = acercar(empuje, std::clamp(mando.x, 0.f, 1.f), paso / 0.35f);
+    aerofreno = acercar(aerofreno, std::clamp(-mando.x, 0.f, 1.f), paso / 0.30f);
     const float aceleracionDeGiro = std::abs(mando.y) > 0.01f ? 225.f : 480.f;
     velocidadDeGiro = acercar(velocidadDeGiro, mando.y * 97.f, aceleracionDeGiro * paso);
 
@@ -75,12 +96,18 @@ void Pucara::avanzar(float paso, sf::Vector2f mando)
     const float caidaDeNariz = enPerdida ? -sentidoHorizontal * 46.f : 0.f;
     anguloDeCabeceo = std::remainder(anguloDeCabeceo + (velocidadDeGiro + caidaDeNariz) * paso, 360.f);
     nariz = direccion();
-    // El acelerador permite sostener una subida oblicua. La componente vertical
-    // del rumbo resta velocidad al trepar y la devuelve al entrar en picada.
-    const float ajusteDeMotor = empuje >= 0.f ? empuje : empuje * 0.48f;
-    const float velocidadDeMotor = velocidadDeCrucero * (1.f + ajusteDeMotor);
-    const float aceleracion = (velocidadDeMotor - rapidez) * 0.48f - 4.7f * nariz.y;
-    rapidez = std::clamp(rapidez + aceleracion * paso, velocidadDeCrucero * 0.24f, velocidadDeCrucero * 2.55f);
+    const float velocidadDeMotor = velocidadDeCrucero * (1.f + empuje * 0.8f);
+    const float respuesta = rapidez < velocidadDeMotor ? 0.65f : 0.14f;
+    // El panel abierto disipa más envión al salir de una picada. A baja velocidad
+    // el arrastre disminuye y el motor alcanza una marcha de vuelo más lenta.
+    const float arrastreDelFreno = aerofreno * rapidez * (0.5f + 0.025f * rapidez);
+
+    // Al levantar la nariz en una picada todavía se desciende unos instantes.
+    // Se intercambia velocidad por altura cuando empieza a subir la trayectoria.
+    const float rapidezMinima = velocidadDeCrucero * 0.24f;
+    const float pendiente = velocidadDeVuelo.y / std::max(velocidadDeVuelo.length(), rapidezMinima);
+    const float aceleracion = (velocidadDeMotor - rapidez) * respuesta - arrastreDelFreno - 8.2f * pendiente;
+    rapidez = std::clamp(rapidez + aceleracion * paso, rapidezMinima, velocidadMaxima);
     sf::Vector2f velocidadBuscada = nariz * rapidez;
     if (enPerdida)
         velocidadBuscada.y -= 2.6f;
@@ -158,9 +185,10 @@ sf::Vector2f Pucara::puntoInferior() const
 
 void Pucara::reaparecer()
 {
+    estructura = integridadMaxima;
+    proteccionRestante = 1.6f;
     centro.y = alturaInicial;
     anguloDeCabeceo = sentidoHorizontal > 0.f ? 0.f : 180.f;
-    empuje = 0.f;
     velocidadDeGiro = 0.f;
     enPerdida = false;
     rapidez = velocidadDeCrucero;
@@ -181,17 +209,23 @@ void Pucara::dibujar(Dibujo& dibujo) const
     const float fase = (faseDeHelices + anguloDeAlabeo) * radianesPorGrado;
     const float coseno = std::cos(fase);
     const float seno = std::sin(fase);
+    auto color = sf::Color::White;
+    if (proteccionRestante > 0.f)
+    {
+        const float pulso = std::abs(std::sin(proteccionRestante * 8.f));
+        color.a = static_cast<std::uint8_t>(255.f - 130.f * pulso);
+    }
     const auto dibujarHelice = [&](sf::Vector2f buje, float escala)
     {
         const sf::Vector2f ejeX{0.16f * escala * coseno, escala * seno};
         const sf::Vector2f ejeY{-0.16f * escala * seno, escala * coseno};
         dibujo.proyectado(Imagen::HeliceTripala, centro + rotar(buje, anguloDeCabeceo),
-                          rotar(ejeX, anguloDeCabeceo), rotar(ejeY, anguloDeCabeceo));
+                          rotar(ejeX, anguloDeCabeceo), rotar(ejeY, anguloDeCabeceo), color);
     };
     // Los motores intercambian profundidad al mostrar el costado opuesto.
     const bool aDelante = profundidad >= 0.f;
     const float perspectiva = 0.08f * std::abs(profundidad);
     dibujarHelice(aDelante ? pose.motorB : pose.motorA, 0.92f - perspectiva);
-    dibujo.pucara(cuadro, centro, anguloDeCabeceo);
+    dibujo.pucara(cuadro, centro, anguloDeCabeceo, color);
     dibujarHelice(aDelante ? pose.motorA : pose.motorB, 0.92f + perspectiva);
 }

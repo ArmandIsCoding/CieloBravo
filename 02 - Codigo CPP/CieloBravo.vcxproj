@@ -56,10 +56,12 @@
     <ClCompile Include="src\Juego.cpp" />
     <ClCompile Include="src\Dibujo.cpp" />
     <ClCompile Include="src\Pucara.cpp" />
+    <ClCompile Include="src\Polvareda.cpp" />
     <ClCompile Include="src\Encuentro.cpp" />
     <ClInclude Include="src\Juego.h" />
     <ClInclude Include="src\Dibujo.h" />
     <ClInclude Include="src\Pucara.h" />
+    <ClInclude Include="src\Polvareda.h" />
     <ClInclude Include="src\CuadrosDelPucara.h" />
     <ClInclude Include="src\Encuentro.h" />
     <None Include="README.md" />
@@ -80,6 +82,9 @@
     <CopyFileToFolders Include="arte\Puna.png" />
     <CopyFileToFolders Include="arte\TanqueIngles.png" />
     <CopyFileToFolders Include="arte\Terraplen.png" />
+    <CopyFileToFolders Include="arte\Tablero.png" />
+    <CopyFileToFolders Include="arte\Tropas.png" />
+    <CopyFileToFolders Include="arte\Trazadoras.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

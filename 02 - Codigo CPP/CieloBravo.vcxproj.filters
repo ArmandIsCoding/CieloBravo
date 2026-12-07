@@ -13,10 +13,12 @@
     <ClCompile Include="src\Juego.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Dibujo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Pucara.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Polvareda.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Encuentro.cpp"><Filter>Código</Filter></ClCompile>
     <ClInclude Include="src\Juego.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Dibujo.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Pucara.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Polvareda.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\CuadrosDelPucara.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Encuentro.h"><Filter>Código</Filter></ClInclude>
     <CopyFileToFolders Include="arte\AvionIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
@@ -33,6 +35,9 @@
     <CopyFileToFolders Include="arte\Puna.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\TanqueIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Terraplen.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Tablero.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Tropas.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Trazadoras.png"><Filter>Arte</Filter></CopyFileToFolders>
     <None Include="README.md" />
     <None Include="SFML.targets" />
   </ItemGroup>

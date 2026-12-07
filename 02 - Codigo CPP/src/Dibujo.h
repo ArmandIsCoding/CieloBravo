@@ -4,12 +4,13 @@
 #include <SFML/Graphics.hpp>
 #include <array>
 #include <filesystem>
+#include <span>
 
 enum class Imagen
 {
     QuebradaDeHumahuaca, Serranias, Pueblo, Puna, Terraplen,
     AlabeoDelPucara, HeliceTripala,
-    AvionIngles, TanqueIngles, Disparo, Bomba, Impacto, Cantidad
+    AvionIngles, TanqueIngles, Disparo, Bomba, Impacto, Tropas, Trazadoras, Cantidad
 };
 
 inline constexpr float alturaDelSuelo = -4.25f;
@@ -22,9 +23,13 @@ public:
     Dibujo(sf::RenderTarget& destino, const std::filesystem::path& carpetaArte);
     static sf::Vector2f medida(Imagen imagen);
     const PosesDelPucara& posesDelPucara() const { return poses; }
-    void pucara(int cuadro, sf::Vector2f posicion, float rumbo);
+    void pucara(int cuadro, sf::Vector2f posicion, float rumbo, sf::Color color = sf::Color::White);
+    void tropa(sf::Vector2f pies, bool amiga, bool derecha, int cuadro);
+    void tiroDeBando(sf::Vector2f centro, float grados, bool aliado);
+    void avisoDeDisparo(sf::Vector2f centro, float intensidad);
 
     void paisaje(sf::Vector2f camara, sf::Vector2f vista);
+    void estelaDeBomba(std::span<const sf::Vector2f> puntos);
     void sprite(Imagen imagen, sf::Vector2f posicion, float grados = 0.f,
                 sf::Vector2f escala = {1.f, 1.f}, sf::Color color = sf::Color::White);
     void proyectado(Imagen imagen, sf::Vector2f posicion, sf::Vector2f ejeX,
