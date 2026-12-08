@@ -10,32 +10,51 @@ Si seguís hacia la derecha, los cerros estriados dan paso a un pueblo con cardo
 
 1. Abrí [CieloBravo.sln](CieloBravo.sln) en Visual Studio 2022 o 2026 con la carga de trabajo **Desarrollo para el escritorio con C++** y un SDK de Windows.
 2. Elegí **Debug | x64** y presioná **F5**. La primera compilación descarga SFML 3.1.0 y verifica el archivo con SHA-256. Las siguientes usan la copia local.
-3. Para ejecutar el juego por separado, compilá con **Release | x64** y abrí `bin\x64\Release\CieloBravo.exe`. Las DLL y la carpeta `arte` deben acompañar al ejecutable.
+3. Para ejecutar el juego por separado, compilá con **Release | x64** y abrí `bin\x64\Release\CieloBravo.exe`. Si lo copiás a otra carpeta, llevá también las DLL y las carpetas `arte` y `sonidos`.
 
 | Control | Acción |
 | --- | --- |
-| **↑ / W** y **↓ / S** | Girás la nariz en sentido antihorario u horario. Sostené el giro para hacer un rizo. |
-| **Hacia la nariz** | Mantené **→ / D** si volás hacia la derecha, o **← / A** si volvés hacia la izquierda, para acelerar. |
-| **Hacia la cola** | Mantené la dirección contraria para desplegar el aerofreno. El Pucará pierde velocidad y sigue avanzando en su rumbo. |
+| **↑ / W** | Acelerás en cualquier rumbo. |
+| **↓ / S** | Abrís el aerofreno. El Pucará pierde velocidad y sigue avanzando. |
+| **Hacia la cola** | Levantás la nariz. Usá **← / A** si el avión mira a la derecha, o **→ / D** si mira a la izquierda. |
+| **Hacia la punta** | Bajás la nariz. Usá **→ / D** si el avión mira a la derecha, o **← / A** si mira a la izquierda. |
 | **Espacio** | Un toque suelta cuatro disparos. Si mantenés la barra, encadenás hasta tres ráfagas por cargador. Al vaciarlo, se recarga solo en 1,4 segundos. |
 | **B** | Soltás una bomba por pulsación. Sale con el envión del avión, se adelanta y va inclinando la punta. La estela marca la curva que ya recorrió. |
 | **Esc** | Cerrás la demo. |
 
-Con el stick izquierdo, la inclinación horizontal regula cuánto acelerás o cuánto abrís el aerofreno. El velocímetro marca **MOTOR +** al acelerar y **AEROFRENO** al frenar. Al soltar el mando, el freno se recoge y, en vuelo nivelado, la velocidad vuelve gradualmente a la marca blanca de crucero.
+Con el stick izquierdo usás las mismas direcciones. Hacia arriba das motor y hacia abajo abrís el aerofreno. Hacia la cola levantás la nariz y hacia la punta la bajás. Podés combinar los dos ejes en diagonal. El velocímetro marca **MOTOR +** al acelerar y **AEROFRENO** al frenar. Al soltar el mando, el freno se recoge y, en vuelo nivelado, la velocidad vuelve gradualmente a la marca blanca de crucero.
 
 [![Pasada rasante con fuego cruzado. El tablero muestra MOTOR + durante la aceleración y AEROFRENO mientras el Pucará pierde velocidad.](capturas/VueloRasante.webp)](capturas/VueloRasante.webp)
 
 Si bajás cerca del terraplén, las hélices levantan una estela de polvo. La nube es más densa cuanto más bajo y rápido pasás, y se queda en el camino cuando volvés a subir.
 
-**Leé el fuego por su forma y color.** Tus tropas usan casco verde con banda celeste y disparan trazos celestes contra los rivales. La infantería enemiga lleva una banda roja y ataca tanto a tus tropas como al avión. Los rombos coral son disparos enemigos. Un anillo ámbar anuncia la descarga. Los tanques tiran de a uno y los aviones abren abanicos de tres. Las ráfagas y bombas del Pucará pueden pasar entre tus aliados.
+En una pasada baja, escuchá cómo sube el tono de los dos motores al dar potencia y cómo crece el soplido del aire sobre el terraplén. Al abrir el aerofreno, el tono baja a medida que perdés velocidad. Con **Espacio** se oyen cuatro golpes secos por ráfaga. Los impactos tienen un repique metálico corto. Cuando la bomba toca el suelo o un blanco, queda un retumbo grave que dura más. [Ver y escuchar una pasada de 10 segundos](capturas/PasadaConSonido.mp4)
+
+### El duelo de la Ruta 40
+
+[Ver y escuchar el duelo en la demo](capturas/DueloRuta40.mp4)
+
+Al despegar, buscá la cola roja con dos franjas claras. Es el mismo rival en cada cruce. Si sale de cuadro, una flecha en el borde indica de qué lado va a volver. Para probar el sobrepaso, volá recto hacia la derecha un segundo y mantené **↓** para frenar. Cuando lo veas a punto de adelantarte, dale un toque a **←** para levantar la nariz y tocá **Espacio** al tenerlo delante. Cada acierto enciende su fuselaje y cuatro impactos lo derriban.
+
+Después del primer cruce, acercate al suelo y seguí hasta la puna. El tanque que lleva las mismas franjas marca en ámbar los dos bordes del hueco por el que podés volar. Las dos oleadas de cinco rombos dejan libre esa abertura. Si el rival está en cuadro, puede cubrir la salida alta con dos tiros mientras vos acelerás por abajo. Después de la segunda oleada tenés más de tres segundos sin nuevas descargas para volver sobre el rival. Al regresar por la ruta podés encontrar al tanque donde lo dejaste y terminar de destruirlo con tres impactos o una bomba.
+
+**Leé el fuego por su forma y color.** Tus tropas llevan casco verde con banda celeste y disparan trazos finos del mismo color. La infantería enemiga lleva una banda roja. Los rombos coral son disparos enemigos y se dibujan por encima del polvo y del fuego amigo. Durante el duelo la infantería se concentra en la pelea del terraplén. En el resto del recorrido también puede apuntarle al Pucará. Tus ráfagas y bombas pueden pasar entre los aliados.
 
 El tablero muestra tres luces de **INTEGRIDAD**. Los tiros que llegan al centro del fuselaje quitan una luz. El avión parpadea mientras está protegido después de un impacto. Al perder la última luz o tocar el suelo, reaparecés a la altura inicial con la integridad y el cargador completos.
 
 [Abrir los cuadros de marcha y tiro de ambos bandos](arte/Tropas.png)
 
-**Probá el medio rizo.** Desde crucero, mantené **↑** unos dos segundos y soltá cuando la nariz apunte hacia la izquierda, cerca del horizonte. El Pucará queda invertido durante la maniobra y gira sobre su eje longitudinal hasta recuperar la cabina arriba. Si volvés a tocar el mando, la animación continúa desde el ángulo y la velocidad de giro que ya tenía.
+### Aeronaves de la patrulla
 
-**Probá el envión de una picada.** Ganá un poco de altura con **D** y **↑**, soltá el acelerador y usá **↓** para entrar en una picada suave. La barra celeste de **VELOCIDAD** pasa la marca blanca de crucero. Antes de llegar al suelo, levantá la nariz con **↑**. El Pucará sigue rápido al salir de la picada y la barra baja a medida que ganás altura.
+![Lámina de reconocimiento de las nueve aeronaves de la patrulla.](capturas/FlotaBritanica.webp)
+
+Desde el primer cruce vas a ver pasar otras aeronaves. El Chinook cruza la quebrada con sus dos rotores en tándem. El Harrier GR.3 camuflado pasa más rápido y el Vulcan se reconoce desde lejos por su ala delta. También patrullan el Sea Harrier, el Sea King, el Wessex, el Lynx, el Gazelle y el Scout. El tamaño del fuselaje determina dónde cuentan los impactos.
+
+Los impactos comunes hacen saltar una chispa. Al derribar una aeronave aparece un fogonazo, se abre una onda y quedan brasas entre el humo. Si la bomba toca tierra, el polvo se extiende a ras del camino. Se oye un golpe grave al comienzo y una cola que se apaga después. [Ver y escuchar las explosiones (MP4, 8,2 s)](capturas/FlotaYExplosiones.mp4)
+
+**Probá el medio rizo.** Volá hacia la derecha a velocidad de crucero, mantené **←** unos dos segundos y soltá cuando la nariz apunte hacia la izquierda, cerca del horizonte. El Pucará queda invertido durante la maniobra y gira sobre su eje longitudinal hasta recuperar la cabina arriba. Ahora que volvés hacia la izquierda, un toque a **→** levanta la nariz. Si volvés a tocar el mando, la animación continúa desde el ángulo y la velocidad de giro que ya tenía.
+
+**Probá el envión de una picada.** Volá hacia la derecha. Mantené **↑** para acelerar y tocá **←** para levantar la nariz. Cuando hayas ganado altura, soltá el acelerador y usá **→** para entrar en una picada suave. La barra celeste de **VELOCIDAD** pasa la marca blanca de crucero. Antes de llegar al suelo, levantá la nariz con **←**. El Pucará sigue rápido al salir de la picada y la barra baja a medida que ganás altura.
 
 Abajo del velocímetro, el **CARGADOR** muestra doce cartuchos agrupados de a cuatro. Cada disparo apaga uno. Cuando aparece **RECARGA**, la barra ámbar indica cuánto falta para volver a disparar.
 
@@ -49,6 +68,11 @@ Poné un punto de interrupción con **F9** en la primera línea de [Juego::actua
 | [Juego.cpp](src/Juego.cpp) | Lee los controles, avanza la simulación, sigue al avión con la cámara y ordena el dibujo del cuadro. |
 | [Pucara.cpp](src/Pucara.cpp) | Calcula empuje, giro, inercia y pérdida de velocidad en trepada. Selecciona la pose, anima ambas hélices y detecta el contacto con el camino. |
 | [Encuentro.cpp](src/Encuentro.cpp) | Distribuye los aviones, tanques y tropas. En `buscarObjetivo` podés seguir a quién apunta cada unidad. En `avanzarProyectil` podés ver qué bando recibe el impacto. |
+| [RivalDeDuelo.cpp](src/RivalDeDuelo.cpp) | Alterna la persecución, el sobrepaso y el viraje de regreso. Guarda la posición del paso anterior para detectar impactos durante el cruce. |
+| [TanqueDeDuelo.cpp](src/TanqueDeDuelo.cpp) | Fija el rumbo al dar el aviso, emite las dos oleadas y mide el descanso. |
+| [Sonido.cpp](src/Sonido.cpp) | Mezcla los motores según el acelerador, la velocidad y la altura. Reproduce cada disparo, impacto o explosión cuando ocurre y ubica el fuego cruzado en estéreo. |
+| [FlotaBritanica.cpp](src/FlotaBritanica.cpp) | Contiene los nueve perfiles, la escala de sus fuselajes y los puntos de giro de las palas. |
+| [Explosiones.cpp](src/Explosiones.cpp) | Anima el fogonazo, la onda, las brasas, el polvo y el humo en el punto de impacto. |
 | [Polvareda.cpp](src/Polvareda.cpp) | Emite polvo según la altura y el avance del Pucará. Cada bocanada conserva su posición en el mundo y se dispersa tras la pasada. |
 | [Dibujo.cpp](src/Dibujo.cpp) | Carga las texturas, conserva sus pivotes y dibuja las capas del paisaje. El mundo del juego tiene Y hacia arriba. La conversión al eje de SFML ocurre al dibujar. |
 
@@ -81,7 +105,7 @@ Use case: stylized-concept. Create ONE transparent game sprite of a spinning ass
 Use case: stylized-concept. Create a new orthographic turnaround texture atlas for the SAME Argentine IA-58 Pucará drawn in the supplied two reference sprites. Preserve the beautiful original steel/off-white fuselage and blue-grey canopy, the slim tandem two-place canopy, the single tail fin with high tailplane, blue and white Argentine roundels, the TWO nacelles in the wings and black spinners. Production texture art for a 2D arcade game. Need EXACT straight-down and straight-up views of the same rigid airplane to animate a barrel roll. A WIDE LANDSCAPE transparent 2:1 canvas, TWO large whole airplanes SIDE BY SIDE separated by a clean transparent gap; both noses face RIGHT, exactly horizontal. Each aircraft nearly fills its own square, wings up/down symmetrically in the square, fuselage horizontal. Left half of sheet: true 90-degree DORSAL PLAN view, as if camera were directly over the center looking straight down. The canopy is painted on centerline toward nose and roundels on wings. Right half: true 90-degree VENTRAL PLAN view of the same aircraft (camera directly below, belly up toward camera), identical wingspan, shape and dimensions, same nose direction to the right. Gray belly and wing undersides with hints of retracted gear doors; no cockpit drawn on belly. In both panels: medium-width low-mounted tapered straight wings extending to top and bottom of canvas, located at mid-fuselage; shorter horizontal tailplane at far left; twin distinct wing nacelles extend forward of the leading edge with black pointed spinners at about 70% of fuselage length, behind the tandem canopy; gear up. Wingspan approximately equal to the length of fuselage. Keep pixel illustration style reference, sharp readable grayscale panels with a dark blue-grey thin edge. No propeller blades, no propeller discs, no lettering, no labels, no grid or captions, no cast shadows, leave margins around wingtips, NO oblique or 3/4 views. The side-profile inputs are for identity and artistic style only; we already have the side view, do not repeat it. True transparent background.
 ```
 
-El atlas de infantería usa tres cuadros por bando. Las columnas alternan dos pasos de marcha y una pose de tiro. Cada cuadro mide 40 × 36 píxeles y comparte la línea de los pies.
+El atlas de infantería usa tres cuadros de 80 × 72 píxeles por bando. Las columnas alternan dos pasos de marcha y una pose de tiro con los pies en la misma línea. En la fila enemiga se distinguen la mochila, el casco de banda roja y el cambio de apoyo entre pasos. Esta fue la indicación para el atlas original.
 
 ```text
 Use case: stylized-concept. Asset: original transparent pixel-art animation SPRITE SHEET for a 2D side-scrolling aviation arcade videogame 'Cielo Bravo'. Produce one contact sheet exactly 3 columns x 2 rows, each isolated character centered in its own equal square-ish cell, with broad empty alpha gutters. Exactly six poses. SINGLE FULL-BODY INFANTRYMAN per cell, no scenery, no ground or shadow. Orthographic side profile looking RIGHT in every frame. Upper row: same friendly character in all 3 poses. Round domed olive painted helmet with an especially clear light blue/white horizontal band, sage green/ochre uniform, turquoise/celeste shoulder patch, warm stylized face, combat boots, canvas pack, carrying a small simplified arcade rifle pointing right. Lower row: same opposing character in all 3 poses. Squared-off slate helmet with conspicuous coral red band and vertical stripe, dark blue-grey tunic and gloves, coral shoulder marker, dark boots; carries small simplified arcade rifle pointing right. No actual flags/lettering. Silhouettes designed to be easily told apart, believable body proportions with slightly larger head for a thumbnail; bold dark outline, deliberately stepped edges, clean hand-crafted pixel clusters. 90s hand-pixelled illustration, restrained palette, opaque color blocks, one coherent light from upper left. All six figures same scale and vertical foot registration. Column 1: broad walking stride with forward boot planted and back leg reaching back. Column 2: distinct passing stride, weight on almost vertical planted leg, rear knee bent and back boot raised closely behind. Column 3: stationary braced shooting pose, both boots on ground, leans forward slightly, hands at chest and barrel extended horizontally. Do not draw projectiles or muzzle flashes. Keep rifle inside cell. No grid lines, boxes, backgrounds, cast shadows, captions, groundline, action arrows, border or additional elements, true transparent alpha. Clear anatomy and fine but economical game art, usually viewed at ~32 pixels tall.

@@ -2,15 +2,27 @@
 
 ![Portada de Cielo Bravo. Un IA-58 Pucará plateado vira sobre los cerros de la Quebrada de Humahuaca al atardecer.](00%20-%20Arte/galeria/portada-cielo-bravo.webp)
 
-**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. A tu altura se acerca otro avión. Más abajo, un tanque avanza por el terraplén. Podés enfrentarlos en la misma pasada o hacer medio rizo y volver desde el otro lado de la quebrada.
+**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. Un avión de cola roja te alcanza desde atrás. Si abrís el aerofreno a tiempo, podés hacerlo pasar de largo y tenerlo en la mira. Más adelante, un tanque espera sobre la Ruta 40.
 
 **Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
+
+## Nueve aeronaves sobre la Quebrada
+
+![Lámina de reconocimiento con el Sea Harrier, el Harrier GR.3, el Avro Vulcan, el Chinook, el Sea King, el Wessex, el Lynx, el Gazelle y el Scout.](02%20-%20Codigo%20CPP/capturas/FlotaBritanica.webp)
+
+El Sea Harrier del duelo lleva la cola roja. Entre las patrullas se reconoce al Harrier GR.3 por el morro largo y el camuflaje, al Avro Vulcan por el ala delta y al Chinook por sus dos rotores en tándem. Los dos modelos de Harrier también se pueden comparar en la colección de Tangmere. [Tangmere Military Aviation Museum](https://tangmere-museum.org.uk/2022/04/20/museum-harriers-on-the-move/)
+
+[![Abrir la grabación con sonido. Un Chinook cruza sobre el Pucará mientras una bomba estalla al pie de los cerros.](02%20-%20Codigo%20CPP/capturas/FlotaYExplosiones.webp)](02%20-%20Codigo%20CPP/capturas/FlotaYExplosiones.mp4)
+
+Cerca del segundo 2, una ráfaga derriba al Sea Harrier. En el segundo 4, una bomba estalla bajo el Chinook. Escuchá cómo el retumbo continúa mientras el fuego da paso al humo. [Ver y escuchar las explosiones (MP4, 8,2 s)](02%20-%20Codigo%20CPP/capturas/FlotaYExplosiones.mp4)
 
 ## Vuelo rasante con fuego cruzado
 
 [![Grabación de la demo. El Pucará acelera a ras del terraplén, levanta polvo y despliega el aerofreno mientras las tropas intercambian disparos.](02%20-%20Codigo%20CPP/capturas/VueloRasante.webp)](02%20-%20Codigo%20CPP/capturas/VueloRasante.webp)
 
 Mirá la barra celeste en la esquina superior izquierda. Con **MOTOR +** crece y los cardones pasan cada vez más rápido. Cerca del segundo cinco aparece **AEROFRENO**. La barra se acorta y el Pucará sigue avanzando entre las trazadoras.
+
+En la pasada con sonido se oyen las dos hélices ganar vueltas a ras del suelo. Entre las ráfagas de cuatro tiros y el repique de los impactos, escuchá el retumbo de las bombas cerca de los segundos 4 y 7. [Ver y escuchar la pasada (MP4, 10 s)](02%20-%20Codigo%20CPP/capturas/PasadaConSonido.mp4)
 
 ## De los cerros de colores a la puna
 
@@ -34,13 +46,15 @@ La cabina en tándem, la cola alta y los dos motores identifican al IA-58 inclus
 
 ![Seis cuadros del atlas separados por 60°. El Pucará pasa del perfil derecho al dorso, al perfil invertido y al vientre.](00%20-%20Arte/galeria/lamina-alabeo.webp)
 
-El alabeo tiene **72 cuadros**, uno cada **5°**. Para verlo en vuelo, mantené **↑** unos dos segundos desde el crucero y soltá cuando la nariz apunte hacia la izquierda. Primero vas a ver la cabina abajo. A mitad del giro se distinguen las dos escarapelas sobre las alas. Al terminar, el Pucará sigue hacia la izquierda con la cabina arriba. [Abrir el atlas completo a resolución original](02%20-%20Codigo%20CPP/arte/AlabeoDelPucara.png)
+El alabeo tiene **72 cuadros**, uno cada **5°**. Para verlo en vuelo, arrancá hacia la derecha a velocidad de crucero. Mantené **←** unos dos segundos y soltá cuando la nariz apunte hacia la izquierda. Primero vas a ver la cabina abajo. A mitad del giro se distinguen las dos escarapelas sobre las alas. Al terminar, el Pucará sigue hacia la izquierda con la cabina arriba. [Abrir el atlas completo a resolución original](02%20-%20Codigo%20CPP/arte/AlabeoDelPucara.png)
 
 ![Detalle animado del medio giro. El Pucará sigue volando hacia la izquierda mientras recupera la posición de vuelo.](02%20-%20Codigo%20CPP/capturas/RecuperacionDelPucara.webp)
 
 ## Los encuentros
 
-![Sprites de la demo. El avión rival, el tanque del terraplén, el disparo, la bomba y el destello de impacto.](00%20-%20Arte/galeria/lamina-encuentros.webp)
+El rival de cola roja sigue volando y conserva el daño al salir de cuadro. Seguí la flecha del borde para encontrarlo otra vez. En la puna, el tanque anuncia dos abanicos con la misma abertura. Las marcas ámbar muestran por dónde podés entrar antes de que salgan los proyectiles. [Cómo jugar el duelo de la Ruta 40](02%20-%20Codigo%20CPP/README.md#el-duelo-de-la-ruta-40)
+
+[Ver la pasada con el rival y los dos abanicos en la Ruta 40 (MP4 con sonido)](02%20-%20Codigo%20CPP/capturas/DueloRuta40.mp4)
 
 En vuelo rasante, el paso del Pucará levanta una polvareda sobre el terraplén. Entre los cardones avanzan dos bandos. Los soldados con banda celeste te cubren con trazadoras finas del mismo color. Los de casco oscuro y banda roja atacan a tus tropas y también al Pucará si pasa cerca.
 
@@ -50,11 +64,14 @@ Un anillo ámbar anticipa el fuego rival. Los aviones abren un abanico de tres d
 
 | Control | En vuelo |
 | --- | --- |
-| **↑ / W** y **↓ / S** | Girás la nariz. Sostené el giro para completar un rizo de 360°. |
-| **→ / D** y **← / A** | Hacia la nariz, acelerás. Hacia la cola, desplegás el aerofreno y seguís avanzando más despacio. Al dar media vuelta se invierten las teclas. |
+| **↑ / W** | Acelerás en cualquier rumbo. |
+| **↓ / S** | Abrís el aerofreno y seguís volando más despacio. |
+| **← / A** y **→ / D** | Hacia la cola, levantás la nariz. Hacia la punta, la bajás. Si el avión mira a la derecha, **←** levanta la nariz. Si mira a la izquierda, **→** la levanta. |
 | **Espacio** | Un toque dispara una ráfaga de cuatro. Mantené la barra para repetir. Después de tres ráfagas, el cargador se recarga solo en 1,4 segundos. |
 | **B** | Soltás una bomba que se adelanta al avión y deja una estela corta al curvarse hacia el suelo. |
 | **Esc** | Cerrás la demo de SFML. |
+
+El stick izquierdo usa las mismas cuatro direcciones.
 
 ## Del Paraná a Malvinas
 

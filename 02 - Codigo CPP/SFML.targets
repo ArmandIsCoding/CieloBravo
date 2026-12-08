@@ -27,11 +27,11 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(RaizSFML)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sfml-main$(SufijoSFML).lib;sfml-graphics$(SufijoSFML).lib;sfml-window$(SufijoSFML).lib;sfml-system$(SufijoSFML).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>sfml-main$(SufijoSFML).lib;sfml-graphics$(SufijoSFML).lib;sfml-window$(SufijoSFML).lib;sfml-audio$(SufijoSFML).lib;sfml-system$(SufijoSFML).lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="$(RaizSFML)\bin\sfml-graphics$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-window$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-system$(SufijoSFML)-3.dll">
+    <CopyFileToFolders Include="$(RaizSFML)\bin\sfml-graphics$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-window$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-audio$(SufijoSFML)-3.dll;$(RaizSFML)\bin\sfml-system$(SufijoSFML)-3.dll">
       <DestinationFolders>$(OutDir)</DestinationFolders>
       <Visible>false</Visible>
     </CopyFileToFolders>

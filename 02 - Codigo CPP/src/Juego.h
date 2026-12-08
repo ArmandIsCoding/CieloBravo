@@ -4,6 +4,7 @@
 #include "Encuentro.h"
 #include "Polvareda.h"
 #include "Pucara.h"
+#include "Sonido.h"
 
 class Juego
 {
@@ -24,6 +25,7 @@ private:
     Pucara pucara;
     Polvareda polvareda;
     Encuentro encuentro;
+    Sonido sonido;
     sf::Vector2f centroCamara{};
     sf::Vector2f tamanoVista{};
     float miradaHorizontal = 1.f;

@@ -1,5 +1,6 @@
 #include "Encuentro.h"
 #include "Pucara.h"
+#include "VistaDelDuelo.h"
 
 #include <algorithm>
 #include <cmath>
@@ -66,22 +67,72 @@ float fraccionDeContacto(sf::Vector2f inicio, sf::Vector2f tramo, float radio,
 
 Encuentro::Encuentro()
     : columnas{{
-        {Tipo::Avion, false, -1.5f, 7.5f, 31.f, {0.04f, -0.13f}, {2.55f, 0.53f}, {}},
+        {Tipo::Avion, false, 0.f, 0.f, 0.f, {}, {}, {}},
         {Tipo::Tanque, false, -0.8f, 11.75f, 15.f, {0.32f, -0.07f}, {2.03f, 0.83f}, {}},
         {Tipo::Infanteria, true, 0.48f, -1.5f, 10.5f, {}, {0.47f, alturaTropa}, {}},
-        {Tipo::Infanteria, false, -0.39f, 5.3f, 11.3f, {}, {0.47f, alturaTropa}, {}},
-        {Tipo::Avion, false, 1.5f, -8.f, 31.f, {0.04f, -0.13f}, {2.55f, 0.53f}, {}}
+        {Tipo::Infanteria, false, -0.39f, 5.3f, 11.3f, {}, {0.47f, alturaTropa}, {}}
     }}
 {
 }
 
-void Encuentro::moverCombatientes(float paso, float centroCamaraX, float anchoVista)
+void Encuentro::moverPatrulla(float paso, Columna& patrulla, const sf::FloatRect& vista, const Pucara& pucara)
+{
+    constexpr std::array orden{ModeloAereo::Chinook, ModeloAereo::HarrierGR3, ModeloAereo::SeaKing,
+        ModeloAereo::AvroVulcan, ModeloAereo::Wessex, ModeloAereo::Lynx, ModeloAereo::Gazelle,
+        ModeloAereo::Scout, ModeloAereo::SeaHarrier};
+    const float izquierda = vista.position.x;
+    const float derecha = izquierda + vista.size.x;
+    for (auto& [indice, unidad] : patrulla.puestos)
+    {
+        const auto& perfil = perfilAereo(unidad.modelo);
+        unidad.posicionAnterior = unidad.posicion;
+        unidad.posicion.x += (unidad.derecha ? 1.f : -1.f) * perfil.rapidez * paso;
+        const float balanceo = esHelicoptero(unidad.modelo) ? 0.46f : 0.14f;
+        const float fase = static_cast<float>(tiempoDeMarcha) * 1.4f + static_cast<float>(indice % 9);
+        unidad.posicion.y = unidad.alturaDePasada + balanceo * std::sin(fase);
+        unidad.brilloDeImpacto = std::max(0.f, unidad.brilloDeImpacto - 6.f * paso);
+    }
+    std::erase_if(patrulla.puestos, [&](const auto& puesto) {
+        const auto& unidad = puesto.second;
+        return unidad.resistencia <= 0 || unidad.posicion.x < izquierda - 16.f || unidad.posicion.x > derecha + 16.f;
+    });
+
+    if (!pucara.enVuelo())
+        return;
+    hastaSiguienteAeronave -= paso;
+    if (hastaSiguienteAeronave > 0.f || patrulla.puestos.size() >= 3)
+        return;
+    auto& unidad = patrulla.puestos[numeroDePasada];
+    unidad.modelo = orden[static_cast<std::size_t>(numeroDePasada) % orden.size()];
+    const auto& perfil = perfilAereo(unidad.modelo);
+    unidad.derecha = pucara.sentidoDeVuelo() < 0.f;
+    unidad.alturaDePasada = std::clamp(alturaDelSuelo + perfil.altura, vista.position.y + vista.size.y * 0.17f,
+                                      vista.position.y + vista.size.y * 0.82f);
+    unidad.posicion = {unidad.derecha ? izquierda - 4.f : derecha + 4.f, unidad.alturaDePasada};
+    unidad.posicionAnterior = unidad.posicion;
+    unidad.resistencia = perfil.resistencia;
+    unidad.espera = 0.9f;
+    unidad.presente = true;
+    ++numeroDePasada;
+    hastaSiguienteAeronave = 4.2f;
+}
+
+void Encuentro::moverCombatientes(float paso, const sf::FloatRect& vista, const Pucara& pucara)
 {
     tiempoDeMarcha += paso;
-    constexpr std::array<float, 4> alturasDeVuelo{Pucara::alturaInicial, 9.f, Pucara::alturaInicial, 13.5f};
     const float alturaTanque = alturaDelSuelo + Dibujo::medida(Imagen::TanqueIngles).y * 0.5f;
     for (Columna& columna : columnas)
     {
+        if (columna.tipo == Tipo::Avion)
+        {
+            moverPatrulla(paso, columna, vista, pucara);
+            continue;
+        }
+        if (reservarZonaDelDuelo && columna.tipo == Tipo::Tanque)
+        {
+            columna.puestos.clear();
+            continue;
+        }
         const double origen = columna.primerPuestoX + columna.velocidadX * tiempoDeMarcha;
         for (auto& [indice, unidad] : columna.puestos)
             unidad.presente = false;
@@ -101,28 +152,22 @@ void Encuentro::moverCombatientes(float paso, float centroCamaraX, float anchoVi
                 }
                 unidad.presente = true;
                 unidad.posicion.x = static_cast<float>(origen + indice * static_cast<double>(columna.separacion));
-                switch (columna.tipo)
-                {
-                case Tipo::Avion:
-                    unidad.posicion.y = alturasDeVuelo[(fase + (columna.velocidadX > 0.f ? 1u : 0u)) % alturasDeVuelo.size()];
-                    break;
-                case Tipo::Tanque: unidad.posicion.y = alturaTanque; break;
-                case Tipo::Infanteria: unidad.posicion.y = alturaDelSuelo + alturaTropa / 2.f; break;
-                }
+                unidad.posicion.y = columna.tipo == Tipo::Tanque ? alturaTanque : alturaDelSuelo + alturaTropa / 2.f;
             }
         };
-        poblar(centroCamaraX, anchoVista / 2.f + 24.f);
+        poblar(vista.position.x + vista.size.x / 2.f, vista.size.x / 2.f + 24.f);
         // Una bomba que quedó atrás conserva sus posibles blancos sin poblar todo el valle entre ambos.
         for (const Efecto& efecto : efectos)
-            if (efecto.imagen == Imagen::Bomba && efecto.posicion.y < alturasDeVuelo.back() + 2.f)
+            if (efecto.imagen == Imagen::Bomba && efecto.posicion.y < alturaTanque + 3.f)
                 poblar(efecto.posicion.x, 3.f);
         std::erase_if(columna.puestos, [](const auto& puesto) { return !puesto.second.presente; });
     }
 }
 
-std::optional<sf::Vector2f> Encuentro::buscarObjetivo(const Columna& columna, sf::Vector2f desde,
+std::optional<sf::Vector2f> Encuentro::buscarObjetivo(const Columna& columna, const Combatiente& tirador,
                                                       const Pucara& pucara, const sf::FloatRect& vista) const
 {
+    const sf::Vector2f desde = tirador.posicion;
     const float alcance = columna.tipo == Tipo::Infanteria ? 13.f : 21.f;
     auto alAlcance = [&](sf::Vector2f punto) {
         const sf::Vector2f delta = punto - desde;
@@ -130,12 +175,16 @@ std::optional<sf::Vector2f> Encuentro::buscarObjetivo(const Columna& columna, sf
         if (!vista.contains(punto) || distancia < 2.f || distancia > alcance * alcance)
             return false;
         // Cada escuadrilla dispara hacia delante durante su pasada.
-        const float adelante = columna.velocidadX > 0.f ? delta.x : -delta.x;
-        return columna.tipo != Tipo::Avion || (adelante > 2.f && std::abs(delta.y) < 0.85f * adelante);
+        if (columna.tipo != Tipo::Avion)
+            return true;
+        if (tirador.modelo == ModeloAereo::AvroVulcan)
+            return delta.y < -1.f && std::abs(delta.x) < 9.f;
+        const float adelante = tirador.derecha ? delta.x : -delta.x;
+        return adelante > 1.f && std::abs(delta.y) < (esHelicoptero(tirador.modelo) ? 1.5f : 0.85f) * adelante;
     };
     std::optional<sf::Vector2f> objetivo;
     float mejorDistancia = alcance * alcance;
-    if (!columna.aliada && pucara.enVuelo() && alAlcance(pucara.posicion()))
+    if ((!reservarZonaDelDuelo || columna.tipo == Tipo::Avion) && !columna.aliada && pucara.enVuelo() && alAlcance(pucara.posicion()))
     {
         objetivo = pucara.posicion();
         if (columna.tipo != Tipo::Infanteria)
@@ -166,8 +215,13 @@ sf::Vector2f Encuentro::bocaDeTiro(const Columna& columna, const Combatiente& un
     const float sentido = unidad.derecha ? 1.f : -1.f;
     switch (columna.tipo)
     {
-    case Tipo::Avion: return unidad.posicion + sf::Vector2f{sentido * 1.45f, -0.13f};
-    case Tipo::Tanque: return unidad.posicion + sf::Vector2f{sentido * 1.31f, 0.19f};
+    case Tipo::Avion:
+    {
+        const auto caja = perfilAereo(unidad.modelo).tamanoDeColision;
+        return unidad.posicion + (unidad.modelo == ModeloAereo::AvroVulcan
+            ? sf::Vector2f{0.f, -caja.y * 0.5f} : sf::Vector2f{sentido * caja.x * 0.5f, -0.13f});
+    }
+    case Tipo::Tanque: return TanqueDeDuelo::bocaEn(unidad.posicion, unidad.derecha);
     default: return unidad.posicion + sf::Vector2f{sentido * 0.34f, 0.04f};
     }
 }
@@ -177,10 +231,16 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
     const float intensidad = std::clamp(static_cast<float>((tiempoDeMarcha - 5.0) / 20.0), 0.f, 1.f);
     for (auto& columna : columnas)
     {
+        // Las patrullas se ven desde el comienzo. Dejan la primera pasada y
+        // el hueco entre los abanicos a los dos protagonistas del duelo.
+        const bool patrullaEnEspera = columna.tipo == Tipo::Avion && reservarZonaDelDuelo
+            && (treguaDePatrulla > 0.f || (tanque.presente() && vista.contains(tanque.posicion())));
         for (auto& [indice, unidad] : columna.puestos)
         {
             unidad.destello = std::max(0.f, unidad.destello - paso);
-            if (unidad.resistencia == 0 || !vista.contains(unidad.posicion))
+            if (unidad.resistencia == 0 || !vista.contains(unidad.posicion)
+                || respiro > 0.f || tanque.enDescanso() || patrullaEnEspera
+                || (columna.tipo == Tipo::Avion && unidad.modelo == ModeloAereo::Chinook))
             {
                 unidad.aviso = 0.f;
                 continue;
@@ -200,13 +260,14 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
             unidad.espera -= paso;
             if (unidad.espera > 0.f)
                 continue;
-            const auto objetivo = buscarObjetivo(columna, unidad.posicion, pucara, vista);
+            const auto objetivo = buscarObjetivo(columna, unidad, pucara, vista);
             if (!objetivo)
             {
                 unidad.espera = 0.12f;
                 continue;
             }
-            unidad.derecha = objetivo->x >= unidad.posicion.x;
+            if (columna.tipo != Tipo::Avion)
+                unidad.derecha = objetivo->x >= unidad.posicion.x;
             const auto delta = *objetivo - bocaDeTiro(columna, unidad);
             if (delta.lengthSquared() > 0.01f)
             {
@@ -217,19 +278,93 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
     }
 }
 
+void Encuentro::disparoDeBando(sf::Vector2f boca, sf::Vector2f velocidad, Origen origen, float duracion)
+{
+    Efecto tiro{Imagen::Disparo, boca, velocidad, velocidad.angle().asDegrees(), 1.f};
+    tiro.origen = origen;
+    tiro.tiempoRestante = duracion;
+    efectos.push_back(tiro);
+}
+
+void Encuentro::avanzarDuelo(float paso, const Pucara& pucara, const sf::FloatRect& vista)
+{
+    if (!pucara.enVuelo())
+    {
+        if (duelo != FaseDelDuelo::Entrada)
+        {
+            rival.retirar();
+            tanque = {};
+            tanqueDesplegado = false;
+            respiro = 0.f;
+            duelo = FaseDelDuelo::Entrada;
+            std::erase_if(efectos, [](const Efecto& efecto) { return efecto.imagen == Imagen::Disparo; });
+        }
+        return;
+    }
+    if (duelo == FaseDelDuelo::Entrada)
+    {
+        rival.iniciar(pucara);
+        treguaDePatrulla = 12.f;
+        duelo = FaseDelDuelo::EnCurso;
+    }
+    treguaDePatrulla = std::max(0.f, treguaDePatrulla - paso);
+    if (duelo == FaseDelDuelo::Superado)
+        return;
+
+    respiro = std::max(0.f, respiro - paso);
+    if (!tanqueDesplegado && (rival.pasadas() > 0 || !rival.activo()))
+    {
+        // Cada tercer panorama es la puna. Colocamos el tanque una sola vez,
+        // junto a la ruta que tenemos por delante, también al volver hacia el oeste.
+        const float ancho = Dibujo::medida(Imagen::Puna).x / Dibujo::paralajeDelValle;
+        const float sentido = pucara.sentidoDeVuelo();
+        const float puesto = pucara.posicion().x + sentido * 22.f;
+        const float centroPuna = (2.f + 3.f * std::round((puesto / ancho - 2.f) / 3.f)) * ancho;
+        const float avanceSobreLaPuna = sentido * (puesto - centroPuna) / ancho;
+        if (avanceSobreLaPuna >= -0.26f && avanceSobreLaPuna <= 0.50f && vista.position.y < alturaDelSuelo + 1.f)
+        {
+            tanque.desplegar(puesto);
+            tanqueDesplegado = true;
+        }
+    }
+    if (tanque.presente())
+    {
+        if (const auto abanico = tanque.actualizar(paso, pucara.posicion(), vista.contains(tanque.boca()) && respiro <= 0.f))
+        {
+            sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, tanque.boca()});
+            for (const auto velocidad : *abanico)
+                disparoDeBando(tanque.boca(), velocidad, Origen::Rival, 4.f);
+        }
+    }
+    const bool permitirRafaga = vista.contains(rival.bocaDeTiro()) && !tanque.enDescanso() && respiro <= 0.f;
+    if (const auto tiro = rival.actualizar(paso, pucara, permitirRafaga, tanque.aviso() > 0.f);
+        tiro && vista.contains(rival.bocaDeTiro()))
+    {
+        disparoDeBando(rival.bocaDeTiro(), *tiro * 18.f, Origen::Rival, 3.6f);
+        sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, rival.bocaDeTiro()});
+    }
+    if (!rival.activo() && tanqueDesplegado && !tanque.presente() && respiro <= 0.f)
+        duelo = FaseDelDuelo::Superado;
+}
+
 void Encuentro::lanzarSalva(const Columna& columna, const Combatiente& unidad)
 {
+    const auto boca = bocaDeTiro(columna, unidad);
+    sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, boca});
+    if (columna.tipo == Tipo::Avion && unidad.modelo == ModeloAereo::AvroVulcan)
+    {
+        // Dos rombos lentos se abren debajo del ala delta.
+        for (float lateral : {-1.8f, 1.8f})
+            disparoDeBando(boca, {lateral, -5.6f}, Origen::Rival, 4.f);
+        return;
+    }
     const float rapidez = columna.tipo == Tipo::Infanteria ? 6.8f : 9.f;
     const auto disparar = [&](float grados) {
         const auto direccion = unidad.direccionDeTiro.rotatedBy(sf::degrees(grados));
-        Efecto tiro{Imagen::Disparo, bocaDeTiro(columna, unidad), direccion * rapidez,
-                    direccion.angle().asDegrees(), 1.f};
-        tiro.origen = columna.aliada ? Origen::Aliado : Origen::Rival;
-        tiro.tiempoRestante = 3.6f;
-        efectos.push_back(tiro);
+        disparoDeBando(boca, direccion * rapidez, columna.aliada ? Origen::Aliado : Origen::Rival, 3.6f);
     };
     disparar(0.f);
-    if (columna.tipo == Tipo::Avion)
+    if (columna.tipo == Tipo::Avion && !esHelicoptero(unidad.modelo))
     {
         disparar(-14.f);
         disparar(14.f);
@@ -250,20 +385,25 @@ void Encuentro::lanzar(Imagen imagen, const Pucara& pucara)
     {
         const auto direccion = pucara.direccion();
         const float avanceDelAvion = std::max(0.f, pucara.velocidad().dot(direccion));
-        efectos.push_back({imagen, pucara.anclaje({1.57f, 0.f}), direccion * (21.f + avanceDelAvion),
+        const auto boca = pucara.anclaje({1.57f, 0.f});
+        efectos.push_back({imagen, boca, direccion * (21.f + avanceDelAvion),
                            pucara.rumbo(), 0.58f / medida.x});
+        sonidosDelPaso.push_back({TipoDeSonido::DisparoPropio, boca});
     }
 }
 
-Encuentro::Efecto Encuentro::crearImpacto(sf::Vector2f punto, float ancho)
+Encuentro::Efecto Encuentro::crearImpacto(sf::Vector2f punto, float ancho, TipoDeSonido sonido)
 {
-    return {Imagen::Impacto, punto, {}, 0.f, ancho / Dibujo::medida(Imagen::Impacto).x, duracionImpacto};
-}
-
-void Encuentro::mostrarChoque(sf::Vector2f punto)
-{
-    efectos.push_back(crearImpacto(punto, anchoImpacto * 2.6f));
-    reiniciarCargador();
+    sonidosDelPaso.push_back({sonido, punto});
+    switch (sonido)
+    {
+    case TipoDeSonido::ExplosionBomba: explosiones.emitir(punto, TipoDeExplosion::Bomba); break;
+    case TipoDeSonido::Derribo: explosiones.emitir(punto, TipoDeExplosion::Derribo); break;
+    case TipoDeSonido::Choque: explosiones.emitir(punto, TipoDeExplosion::Choque); break;
+    default: break;
+    }
+    const float duracionChispa = sonido == TipoDeSonido::Impacto ? duracionImpacto : 0.f;
+    return {Imagen::Impacto, punto, {}, 0.f, ancho / Dibujo::medida(Imagen::Impacto).x, duracionChispa};
 }
 
 void Encuentro::reiniciarCargador()
@@ -350,6 +490,7 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
         tramo *= (alturaDelSuelo + radio - inicio.y) / tramo.y;
 
     Combatiente* blanco = nullptr;
+    Tipo tipoDeBlanco = Tipo::Infanteria;
     float primerContacto = sinContacto;
     sf::Vector2f puntoImpacto{};
     const bool proyectilAliado = efecto.origen != Origen::Rival;
@@ -365,18 +506,69 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
             sf::Vector2f desplazamiento = columna.centroDeColisionLocal;
             if (unidad.derecha)
                 desplazamiento.x = -desplazamiento.x;
-            const sf::Vector2f centro = unidad.posicion + desplazamiento;
-            const sf::Vector2f mitad = columna.tamanoDeColision * 0.5f;
-            const float contacto = fraccionDeContacto(inicio, tramo, radio, centro - mitad, centro + mitad);
+            const bool aerea = columna.tipo == Tipo::Avion;
+            const sf::Vector2f centro = aerea ? unidad.posicionAnterior : unidad.posicion + desplazamiento;
+            const sf::Vector2f mitad = (aerea ? perfilAereo(unidad.modelo).tamanoDeColision : columna.tamanoDeColision) * 0.5f;
+            const sf::Vector2f movimiento = aerea ? unidad.posicion - unidad.posicionAnterior : sf::Vector2f{};
+            const float contacto = fraccionDeContacto(inicio, tramo - movimiento, radio, centro - mitad, centro + mitad);
             if (contacto < primerContacto)
             {
                 primerContacto = contacto;
                 blanco = &unidad;
-                puntoImpacto = puntoMasCercano(inicio + tramo * contacto, centro - mitad, centro + mitad);
+                tipoDeBlanco = columna.tipo;
+                const auto centroAlContacto = centro + movimiento * contacto;
+                puntoImpacto = puntoMasCercano(inicio + tramo * contacto, centroAlContacto - mitad, centroAlContacto + mitad);
             }
         }
     }
 
+    enum class BlancoDeDuelo { Ninguno, Avion, Tanque };
+    auto blancoDeDuelo = BlancoDeDuelo::Ninguno;
+    if (proyectilAliado && rival.activo())
+    {
+        // La caja gira con el fuselaje. Barrer en su marco de referencia también
+        // detecta un disparo que lo cruza de frente entre dos cuadros.
+        const auto delante = rival.direccion();
+        const auto arriba = delante.perpendicular();
+        const auto alAvion = [&](sf::Vector2f v) { return sf::Vector2f{v.dot(delante), v.dot(arriba)}; };
+        const sf::Vector2f mitad = perfilAereo(ModeloAereo::SeaHarrier).tamanoDeColision * 0.5f;
+        const auto desplazamiento = rival.posicion() - rival.posicionAnterior();
+        const float t = fraccionDeContacto(alAvion(inicio - rival.posicionAnterior()), alAvion(tramo - desplazamiento),
+                                           radio, -mitad, mitad);
+        if (t < primerContacto)
+        {
+            primerContacto = t;
+            blancoDeDuelo = BlancoDeDuelo::Avion;
+        }
+    }
+    if (proyectilAliado && tanque.presente())
+    {
+        const auto caja = tanque.caja();
+        const float t = fraccionDeContacto(inicio, tramo, radio, caja.position, caja.position + caja.size);
+        if (t < primerContacto)
+        {
+            primerContacto = t;
+            blancoDeDuelo = BlancoDeDuelo::Tanque;
+        }
+    }
+    if (blancoDeDuelo != BlancoDeDuelo::Ninguno)
+    {
+        const int dano = esBomba ? 4 : 1;
+        bool destruido;
+        if (blancoDeDuelo == BlancoDeDuelo::Avion)
+            destruido = rival.recibirImpacto(dano);
+        else
+        {
+            tanque.recibirImpacto(dano);
+            destruido = !tanque.presente();
+        }
+        if (destruido)
+            respiro = 2.7f;
+        const auto golpe = destruido ? TipoDeSonido::Derribo : TipoDeSonido::Impacto;
+        efecto = crearImpacto(inicio + tramo * primerContacto, destruido ? anchoImpactoBomba : anchoImpacto,
+                              esBomba ? TipoDeSonido::ExplosionBomba : golpe);
+        return true;
+    }
     if (efecto.origen == Origen::Rival && pucara.enVuelo())
     {
         // En el bullet hell cuenta el centro del fuselaje. Comparamos el movimiento
@@ -390,7 +582,8 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
             if (!pucara.recibirImpacto())
                 return false;
             const bool derribado = !pucara.enVuelo();
-            efecto = crearImpacto(inicio + tramo * contacto, derribado ? anchoImpacto * 2.6f : anchoImpacto);
+            efecto = crearImpacto(inicio + tramo * contacto, derribado ? anchoImpacto * 2.6f : anchoImpacto,
+                                  derribado ? TipoDeSonido::Choque : TipoDeSonido::Impacto);
             if (derribado)
                 reiniciarCargador();
             return true;
@@ -398,16 +591,24 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
     }
     if (blanco)
     {
-        blanco->resistencia = efecto.origen == Origen::Jugador ? 0 : blanco->resistencia - 1;
+        if (esBomba || (efecto.origen == Origen::Jugador && tipoDeBlanco != Tipo::Avion))
+            blanco->resistencia = 0;
+        else
+            --blanco->resistencia;
+        blanco->brilloDeImpacto = 1.f;
         const float ancho = blanco->resistencia == 0 ? anchoImpacto : anchoImpacto * 0.48f;
-        efecto = crearImpacto(puntoImpacto, esBomba ? anchoImpactoBomba : ancho);
+        const auto golpe = blanco->resistencia == 0 && tipoDeBlanco != Tipo::Infanteria
+            ? TipoDeSonido::Derribo : TipoDeSonido::Impacto;
+        efecto = crearImpacto(puntoImpacto, esBomba ? anchoImpactoBomba : ancho,
+                              esBomba ? TipoDeSonido::ExplosionBomba : golpe);
         return true;
     }
 
     efecto.posicion = inicio + tramo;
     if (tocaSuelo)
     {
-        efecto = crearImpacto({efecto.posicion.x, alturaDelSuelo}, esBomba ? anchoImpactoBomba : anchoImpacto);
+        efecto = crearImpacto({efecto.posicion.x, alturaDelSuelo}, esBomba ? anchoImpactoBomba : anchoImpacto,
+                              esBomba ? TipoDeSonido::ExplosionBomba : TipoDeSonido::Impacto);
         return true;
     }
 
@@ -420,11 +621,25 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
                        && std::abs(distancia.y) <= tamanoVista.y * 0.55f);
 }
 
-void Encuentro::actualizar(float paso, Pucara& pucara, sf::Vector2f centroCamara,
-                          sf::Vector2f tamanoVista, bool disparando, bool soltarBomba)
+std::span<const EventoSonoro> Encuentro::actualizar(float paso, Pucara& pucara, sf::Vector2f centroCamara,
+    sf::Vector2f tamanoVista, bool disparando, bool soltarBomba, std::optional<sf::Vector2f> choqueConSuelo)
 {
-    moverCombatientes(paso, centroCamara.x, tamanoVista.x);
-    atacar(paso, pucara, sf::FloatRect(centroCamara - tamanoVista / 2.f, tamanoVista));
+    sonidosDelPaso.clear();
+    explosiones.actualizar(paso);
+    if (choqueConSuelo)
+    {
+        efectos.push_back(crearImpacto(*choqueConSuelo, anchoImpacto * 2.6f, TipoDeSonido::Choque));
+        reiniciarCargador();
+    }
+    const sf::FloatRect vista(centroCamara - tamanoVista / 2.f, tamanoVista);
+    avanzarDuelo(paso, pucara, vista);
+    // Si quedó un tanque atrás, recuperamos el tráfico del resto del valle;
+    // al volver al puesto siguen allí el mismo tanque y el daño que recibió.
+    reservarZonaDelDuelo = duelo != FaseDelDuelo::Superado
+        && (rival.activo() || !tanqueDesplegado || !tanque.presente()
+            || std::abs(tanque.posicion().x - centroCamara.x) < tamanoVista.x * 0.5f + 20.f);
+    moverCombatientes(paso, vista, pucara);
+    atacar(paso, pucara, vista);
     esperaBomba -= paso;
     if (pucara.enVuelo())
         actualizarRafagas(paso, pucara, disparando);
@@ -450,6 +665,7 @@ void Encuentro::actualizar(float paso, Pucara& pucara, sf::Vector2f centroCamara
         else
             it = efectos.erase(it);
     }
+    return sonidosDelPaso;
 }
 
 void Encuentro::dibujarCombatientes(Dibujo& dibujo) const
@@ -468,24 +684,37 @@ void Encuentro::dibujarCombatientes(Dibujo& dibujo) const
                 const int cuadro = disparando ? 2 : static_cast<int>(std::abs(fase % 2));
                 dibujo.tropa(pies, columna.aliada, disparando ? unidad.derecha : columna.velocidadX > 0.f, cuadro);
             }
+            else if (columna.tipo == Tipo::Avion)
+            {
+                dibujo.aeronave(unidad.modelo, unidad.posicion, unidad.derecha ? 0.f : 180.f,
+                    static_cast<float>(tiempoDeMarcha) + static_cast<float>(indice % 9), unidad.brilloDeImpacto);
+            }
             else
             {
-                const auto imagen = columna.tipo == Tipo::Avion ? Imagen::AvionIngles : Imagen::TanqueIngles;
-                dibujo.sprite(imagen, unidad.posicion, 0.f, {unidad.derecha ? -1.f : 1.f, 1.f});
+                dibujo.sprite(Imagen::TanqueIngles, unidad.posicion, 0.f, {unidad.derecha ? -1.f : 1.f, 1.f});
             }
             if (!columna.aliada && unidad.aviso > 0.f)
                 dibujo.avisoDeDisparo(bocaDeTiro(columna, unidad), 1.f - unidad.aviso / duracionDelAviso);
         }
     }
+    if (tanque.presente())
+        VistaDelDuelo::tanque(dibujo, tanque.posicion(), tanque.miraALaDerecha(), tanque.boca(),
+            tanque.aviso() > 0.f ? tanque.aviso() : -1.f, tanque.bordesDelCorredor());
+    if (rival.activo())
+        VistaDelDuelo::rival(dibujo, rival.posicion(), rival.direccion().angle().asDegrees(),
+            rival.bocaDeTiro(), rival.aviso() > 0.f ? rival.aviso() : -1.f, rival.destello());
 }
 
 void Encuentro::dibujarEfectos(Dibujo& dibujo) const
 {
+    explosiones.dibujar(dibujo);
     for (const Efecto& efecto : efectos)
     {
-        if (efecto.origen != Origen::Jugador)
+        if (efecto.origen == Origen::Rival)
+            continue;
+        if (efecto.origen == Origen::Aliado)
         {
-            dibujo.tiroDeBando(efecto.posicion, efecto.grados, efecto.origen == Origen::Aliado);
+            dibujo.tiroDeBando(efecto.posicion, efecto.grados, true);
             continue;
         }
         if (efecto.imagen == Imagen::Bomba)
@@ -495,4 +724,8 @@ void Encuentro::dibujarEfectos(Dibujo& dibujo) const
             color.a = static_cast<std::uint8_t>(255.f * efecto.tiempoRestante / duracionImpacto);
         dibujo.sprite(efecto.imagen, efecto.posicion, efecto.grados, {efecto.escala, efecto.escala}, color);
     }
+    // El contorno de las trazadoras hostiles queda visible sobre polvo, destellos y tiros amigos.
+    for (const Efecto& efecto : efectos)
+        if (efecto.origen == Origen::Rival)
+            dibujo.tiroDeBando(efecto.posicion, efecto.grados, false);
 }

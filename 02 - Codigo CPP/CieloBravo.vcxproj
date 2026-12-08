@@ -58,17 +58,32 @@
     <ClCompile Include="src\Pucara.cpp" />
     <ClCompile Include="src\Polvareda.cpp" />
     <ClCompile Include="src\Encuentro.cpp" />
+    <ClCompile Include="src\Sonido.cpp" />
+    <ClCompile Include="src\RivalDeDuelo.cpp" />
+    <ClCompile Include="src\TanqueDeDuelo.cpp" />
+    <ClCompile Include="src\VistaDelDuelo.cpp" />
+    <ClCompile Include="src\FlotaBritanica.cpp" />
+    <ClCompile Include="src\Explosiones.cpp" />
+    <ClInclude Include="src\FlotaBritanica.h" />
+    <ClInclude Include="src\Explosiones.h" />
+    <ClInclude Include="src\RivalDeDuelo.h" />
+    <ClInclude Include="src\TanqueDeDuelo.h" />
+    <ClInclude Include="src\VistaDelDuelo.h" />
     <ClInclude Include="src\Juego.h" />
     <ClInclude Include="src\Dibujo.h" />
     <ClInclude Include="src\Pucara.h" />
     <ClInclude Include="src\Polvareda.h" />
     <ClInclude Include="src\CuadrosDelPucara.h" />
     <ClInclude Include="src\Encuentro.h" />
+    <ClInclude Include="src\EventosSonoros.h" />
+    <ClInclude Include="src\Sonido.h" />
     <None Include="README.md" />
     <None Include="SFML.targets" />
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="arte\AvionIngles.png" />
+    <None Include="arte\AvionIngles.png" />
+    <CopyFileToFolders Include="arte\FlotaBritanica.png" />
+    <CopyFileToFolders Include="arte\Fuego.png" />
     <CopyFileToFolders Include="arte\Bomba.png" />
     <CopyFileToFolders Include="arte\Disparo.png" />
     <CopyFileToFolders Include="arte\HeliceTripala.png" />
@@ -85,6 +100,9 @@
     <CopyFileToFolders Include="arte\Tablero.png" />
     <CopyFileToFolders Include="arte\Tropas.png" />
     <CopyFileToFolders Include="arte\Trazadoras.png" />
+    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav">
+      <DestinationFolders>$(OutDir)sonidos\</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

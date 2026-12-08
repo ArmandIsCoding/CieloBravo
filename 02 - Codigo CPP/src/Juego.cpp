@@ -1,4 +1,5 @@
 #include "Juego.h"
+#include "VistaDelDuelo.h"
 
 #include <algorithm>
 #include <cmath>
@@ -61,7 +62,8 @@ Juego::Juego(const std::filesystem::path& carpetaArte)
 	: ventana(ventanaInicial(sf::VideoMode::getDesktopMode().size), L"Cielo Bravo — Quebrada de Humahuaca"),
 	dibujo(ventana, carpetaArte),
 	tablero(carpetaArte / "Tablero.png"),
-	pucara(dibujo.posesDelPucara())
+	pucara(dibujo.posesDelPucara()),
+	sonido(carpetaArte.parent_path() / "sonidos")
 {
 	ventana.setKeyRepeatEnabled(false);
 	ventana.setFramerateLimit(60);
@@ -82,6 +84,7 @@ void Juego::ejecutar()
 		const sf::Vector2u pixeles = ventana.getSize();
 		if (pixeles.x == 0 || pixeles.y == 0)
 		{
+			sonido.pausar();
 			sf::sleep(sf::milliseconds(16));
 			continue;
 		}
@@ -105,6 +108,7 @@ void Juego::ejecutar()
 		}
 		dibujar();
 	}
+	sonido.pausar();
 }
 
 void Juego::procesarEventos()
@@ -118,6 +122,7 @@ void Juego::procesarEventos()
 		}
 		if (evento->is<sf::Event::FocusLost>())
 		{
+			sonido.pausar();
 			rafagaPendiente = false;
 			bombaPendiente = false;
 		}
@@ -138,15 +143,20 @@ void Juego::procesarEventos()
 
 void Juego::actualizar(float paso, sf::Vector2f mando, bool disparando)
 {
-	// El eje horizontal del teclado y del stick se lee en coordenadas de pantalla.
-	mando.x = pucara.potenciaSegunRumbo(mando.x);
-	if (const auto contacto = pucara.actualizar(paso, mando))
-		encuentro.mostrarChoque(*contacto);
+	const float potencia = mando.y;
+	// Izquierda gira en sentido antihorario: levanta la nariz al ir a la derecha
+	// y la baja al volver hacia la izquierda. El giro es continuo al pasar la vertical.
+	const float giro = -mando.x;
+	const auto contacto = pucara.actualizar(paso, {potencia, giro});
 	seguirAlPucara(paso);
 	// Conservamos incluso un toque que empezó y terminó entre dos pasos de simulación.
 	const bool pedirRafaga = std::exchange(rafagaPendiente, false) || disparando;
-	encuentro.actualizar(paso, pucara, centroCamara, tamanoVista, pedirRafaga, std::exchange(bombaPendiente, false));
+	const auto eventos = encuentro.actualizar(paso, pucara, centroCamara, tamanoVista, pedirRafaga,
+		std::exchange(bombaPendiente, false), contacto);
 	polvareda.actualizar(paso, pucara);
+	sonido.actualizarMotor(paso, pucara);
+	for (const auto& evento : eventos)
+		sonido.reproducir(evento, centroCamara, tamanoVista);
 }
 
 void Juego::seguirAlPucara(float paso)
@@ -265,4 +275,7 @@ void Juego::dibujarTablero()
 			barra(x, 21.f, 4.f, 7.f, color);
 		}
 	}
+	const auto& rival = encuentro.rivalDelDuelo();
+	if (pucara.enVuelo() && rival.activo())
+		VistaDelDuelo::indicador(ventana, rival.posicion(), centroCamara, tamanoVista, { margen, sf::Vector2f(placa) });
 }

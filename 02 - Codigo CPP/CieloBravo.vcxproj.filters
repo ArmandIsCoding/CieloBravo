@@ -7,6 +7,9 @@
     <Filter Include="Arte">
       <UniqueIdentifier>{D8B1C6D6-3780-4AE5-AFFD-3E18334B833C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sonidos">
+      <UniqueIdentifier>{4FD23CBE-7AF5-4328-BFD1-066DE92D33E1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp"><Filter>Código</Filter></ClCompile>
@@ -15,13 +18,28 @@
     <ClCompile Include="src\Pucara.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Polvareda.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Encuentro.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Sonido.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\RivalDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\TanqueDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\VistaDelDuelo.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\FlotaBritanica.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\Explosiones.cpp"><Filter>Código</Filter></ClCompile>
+    <ClInclude Include="src\FlotaBritanica.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Explosiones.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\RivalDeDuelo.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\TanqueDeDuelo.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\VistaDelDuelo.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Juego.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Dibujo.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Pucara.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Polvareda.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\CuadrosDelPucara.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\Encuentro.h"><Filter>Código</Filter></ClInclude>
-    <CopyFileToFolders Include="arte\AvionIngles.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <ClInclude Include="src\EventosSonoros.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\Sonido.h"><Filter>Código</Filter></ClInclude>
+    <None Include="arte\AvionIngles.png"><Filter>Arte</Filter></None>
+    <CopyFileToFolders Include="arte\FlotaBritanica.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Fuego.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Bomba.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Disparo.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\HeliceTripala.png"><Filter>Arte</Filter></CopyFileToFolders>
@@ -38,6 +56,7 @@
     <CopyFileToFolders Include="arte\Tablero.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Tropas.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Trazadoras.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav"><Filter>Sonidos</Filter></CopyFileToFolders>
     <None Include="README.md" />
     <None Include="SFML.targets" />
   </ItemGroup>

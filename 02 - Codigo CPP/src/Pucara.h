@@ -15,7 +15,8 @@ public:
     static constexpr int integridadMaxima = 3;
     explicit Pucara(const PosesDelPucara& poses) : posesDeAlabeo(poses) {}
 
-    // El paso se expresa en segundos. X positivo acelera; X negativo despliega el aerofreno.
+    // Mando de vuelo: X regula la potencia (+) o el aerofreno (-).
+    // Y regula el giro antihorario (+) u horario (-). El paso se expresa en segundos.
     // El contacto sólo se devuelve en el instante del choque.
     std::optional<sf::Vector2f> actualizar(float paso, sf::Vector2f mando);
     void dibujar(Dibujo& dibujo) const;
@@ -24,7 +25,7 @@ public:
     sf::Vector2f velocidad() const { return velocidadDeVuelo; }
     sf::Vector2f direccion() const;
     // Cerca de la vertical se conserva el último sentido horizontal del fuselaje.
-    float potenciaSegunRumbo(float ejeHorizontal) const { return ejeHorizontal * sentidoHorizontal; }
+    float sentidoDeVuelo() const { return sentidoHorizontal; }
     float nivelDeAcelerador() const { return empuje; }
     float aperturaDeAerofreno() const { return aerofreno; }
     float rumbo() const { return anguloDeCabeceo; }
