@@ -1,9 +1,11 @@
 #pragma once
 
 #include "Dibujo.h"
+#include "DesembarcoChinook.h"
 #include "EventosSonoros.h"
 #include "Explosiones.h"
 #include "FlotaBritanica.h"
+#include "PasadaVulcan.h"
 #include "RivalDeDuelo.h"
 #include "TanqueDeDuelo.h"
 
@@ -12,6 +14,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <variant>
 #include <vector>
 
 class Pucara;
@@ -35,7 +38,7 @@ public:
     const RivalDeDuelo& rivalDelDuelo() const { return rival; }
 
 private:
-    enum class Tipo { Avion, Tanque, Infanteria };
+    enum class Tipo { Avion, Tanque, Infanteria, Refuerzos };
     enum class Origen { Jugador, Aliado, Rival };
     enum class FaseDelDuelo { Entrada, EnCurso, Superado };
 
@@ -45,7 +48,10 @@ private:
         sf::Vector2f posicionAnterior{};
         sf::Vector2f direccionDeTiro{};
         ModeloAereo modelo = ModeloAereo::SeaHarrier;
+        std::variant<std::monostate, RivalDeDuelo, PasadaVulcan, DesembarcoChinook> maniobra;
         float alturaDePasada = 0.f;
+        float rumbo = 0.f;
+        float marcha = 0.f;
         float brilloDeImpacto = 0.f;
         int resistencia = 2;
         float espera = 0.f;
@@ -66,6 +72,7 @@ private:
         sf::Vector2f tamanoDeColision;
         // La clave identifica al mismo rival durante la ida y la vuelta.
         std::map<std::int64_t, Combatiente> puestos;
+        bool aPie() const { return tipo == Tipo::Infanteria || tipo == Tipo::Refuerzos; }
     };
 
     struct Efecto
@@ -88,6 +95,11 @@ private:
     void actualizarRafagas(float paso, const Pucara& pucara, bool gatillo);
     void moverCombatientes(float paso, const sf::FloatRect& vista, const Pucara& pucara);
     void moverPatrulla(float paso, Columna& patrulla, const sf::FloatRect& vista, const Pucara& pucara);
+    void avanzarAeronave(Combatiente& unidad, std::int64_t indice, float paso, const Pucara& pucara,
+                         const sf::FloatRect& vista, bool permiteFuego);
+    void desembarcarSoldado(sf::Vector2f pies, bool marchaALaDerecha);
+    void detonarBombaRival(Efecto& bomba, sf::Vector2f centro, Pucara& pucara);
+    bool patrullaPuedeDisparar(const sf::FloatRect& vista) const;
     std::optional<sf::Vector2f> buscarObjetivo(const Columna& columna, const Combatiente& tirador,
                                                 const Pucara& pucara, const sf::FloatRect& vista) const;
     static sf::Vector2f bocaDeTiro(const Columna& columna, const Combatiente& unidad);
@@ -99,7 +111,8 @@ private:
     bool avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf::Vector2f centroCamara,
                           sf::Vector2f tamanoVista);
 
-    std::array<Columna, 4> columnas;
+    std::array<Columna, 5> columnas;
+    std::int64_t numeroDeRefuerzo = 0;
     std::int64_t numeroDePasada = 0;
     float hastaSiguienteAeronave = 2.7f;
     float treguaDePatrulla = 0.f;

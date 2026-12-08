@@ -6,11 +6,19 @@
 
 **Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
 
+## Dogfight, pasada del Vulcan y desembarco
+
+[![Tres fotogramas de la demo. El Pucará se cruza con un Harrier, el Vulcan suelta sus bombas y el Chinook deja tropas en el camino.](02%20-%20Codigo%20CPP/capturas/EncuentrosEnLaQuebrada.webp)](02%20-%20Codigo%20CPP/capturas/EncuentrosEnLaQuebrada.mp4)
+
+El **Harrier GR.3** camuflado sube desde atrás y dispara junto al rival de cola roja. En **0:04**, el **Sea Harrier** gris persigue al Pucará sobre la Ruta 40. En **0:08** entra el **Vulcan** por la derecha. Seguí las tres estelas hasta los impactos. Desde **0:12** vas a ver al **Chinook** aterrizar, bajar tres soldados por la rampa y volver a despegar. [Ver y escuchar los encuentros (MP4, 18 s)](02%20-%20Codigo%20CPP/capturas/EncuentrosEnLaQuebrada.mp4)
+
 ## Nueve aeronaves sobre la Quebrada
 
 ![Lámina de reconocimiento con el Sea Harrier, el Harrier GR.3, el Avro Vulcan, el Chinook, el Sea King, el Wessex, el Lynx, el Gazelle y el Scout.](02%20-%20Codigo%20CPP/capturas/FlotaBritanica.webp)
 
-El Sea Harrier del duelo lleva la cola roja. Entre las patrullas se reconoce al Harrier GR.3 por el morro largo y el camuflaje, al Avro Vulcan por el ala delta y al Chinook por sus dos rotores en tándem. Los dos modelos de Harrier también se pueden comparar en la colección de Tangmere. [Tangmere Military Aviation Museum](https://tangmere-museum.org.uk/2022/04/20/museum-harriers-on-the-move/)
+El Sea Harrier del duelo lleva la cola roja. Los Harrier de patrulla te cruzan de frente y viran para volver a buscarte. El Avro Vulcan anuncia la suelta bajo su ala delta y deja caer hasta tres bombas por pasada. Si ves al Chinook frenar y apoyar las ruedas, mirá la rampa trasera. De ahí salen los soldados que se suman al combate en tierra. [Guía de las patrullas](02%20-%20Codigo%20CPP/README.md#aeronaves-de-la-patrulla)
+
+El morro largo y el camuflaje distinguen al Harrier GR.3 del Sea Harrier. Podés comparar ambos modelos en la colección de Tangmere. [Tangmere Military Aviation Museum](https://tangmere-museum.org.uk/2022/04/20/museum-harriers-on-the-move/)
 
 [![Abrir la grabación con sonido. Un Chinook cruza sobre el Pucará mientras una bomba estalla al pie de los cerros.](02%20-%20Codigo%20CPP/capturas/FlotaYExplosiones.webp)](02%20-%20Codigo%20CPP/capturas/FlotaYExplosiones.mp4)
 
@@ -58,7 +66,7 @@ El rival de cola roja sigue volando y conserva el daño al salir de cuadro. Segu
 
 En vuelo rasante, el paso del Pucará levanta una polvareda sobre el terraplén. Entre los cardones avanzan dos bandos. Los soldados con banda celeste te cubren con trazadoras finas del mismo color. Los de casco oscuro y banda roja atacan a tus tropas y también al Pucará si pasa cerca.
 
-Un anillo ámbar anticipa el fuego rival. Los aviones abren un abanico de tres disparos y los tanques sueltan tiros individuales. Los proyectiles hostiles tienen forma de rombo coral. Si uno alcanza el centro del fuselaje, se apaga una de las tres luces de integridad del tablero.
+Un anillo ámbar anticipa el fuego rival. Los Harrier disparan ráfagas cortas y los helicópteros de apoyo hacen tiros individuales. Las balas enemigas tienen forma de rombo coral y las bombas del Vulcan dejan una estela rojiza. Si un proyectil alcanza el centro del fuselaje, se apaga una de las tres luces de integridad del tablero.
 
 ![El Pucará remonta sobre la Ruta 40. Las ráfagas se distinguen por la separación entre los grupos de disparos y tres bombas dejan estelas curvas a distintas alturas.](00%20-%20Arte/galeria/captura-pasada.webp)
 

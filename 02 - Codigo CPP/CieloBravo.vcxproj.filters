@@ -20,6 +20,10 @@
     <ClCompile Include="src\Encuentro.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\Sonido.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\RivalDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\DesembarcoChinook.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\PasadaVulcan.cpp"><Filter>Código</Filter></ClCompile>
+    <ClInclude Include="src\DesembarcoChinook.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\PasadaVulcan.h"><Filter>Código</Filter></ClInclude>
     <ClCompile Include="src\TanqueDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\VistaDelDuelo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\FlotaBritanica.cpp"><Filter>Código</Filter></ClCompile>

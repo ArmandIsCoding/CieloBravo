@@ -1,5 +1,6 @@
 #include "RivalDeDuelo.h"
 #include "Dibujo.h"
+#include "FlotaBritanica.h"
 #include "Pucara.h"
 
 #include <algorithm>
@@ -22,6 +23,19 @@ void RivalDeDuelo::iniciar(const Pucara& pucara)
     rumbo = sentido > 0.f ? 0.f : std::numbers::pi_v<float>;
     rapidez = std::max(9.f, std::abs(pucara.velocidad().x));
     espera = 0.6f;
+}
+
+void RivalDeDuelo::iniciarPatrulla(ModeloAereo modelo, sf::Vector2f entrada, const Pucara& pucara)
+{
+    *this = RivalDeDuelo{};
+    modeloDePatrulla = modelo;
+    vida = perfilAereo(modelo).resistencia;
+    maniobra = Maniobra::Cruzar;
+    sentido = pucara.sentidoDeVuelo();
+    centro = ultimoCentro = entrada;
+    rumbo = entrada.x < pucara.posicion().x ? 0.f : std::numbers::pi_v<float>;
+    rapidez = perfilAereo(modelo).rapidez;
+    espera = 0.35f;
 }
 
 sf::Vector2f RivalDeDuelo::direccion() const
@@ -50,7 +64,7 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
     const auto jugador = pucara.posicion();
     const float avance = std::abs(pucara.velocidad().x);
     const float nuevoSentido = pucara.sentidoDeVuelo();
-    if (nuevoSentido != sentido)
+    if (nuevoSentido != sentido && maniobra != Maniobra::Salir)
     {
         sentido = nuevoSentido;
         maniobra = Maniobra::Alcanzar;
@@ -60,7 +74,22 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
 
     const float ventaja = (centro.x - jugador.x) * sentido;
     tiempoEnManiobra += paso;
-    if (maniobra == Maniobra::Alcanzar)
+    if (modeloDePatrulla && maniobra != Maniobra::Salir)
+    {
+        tiempoDePatrulla += paso;
+        if (cruces >= 2 || tiempoDePatrulla >= 22.f)
+        {
+            maniobra = Maniobra::Salir;
+            sentido = -nuevoSentido;
+        }
+    }
+    if (maniobra == Maniobra::Cruzar && ventaja < -4.f)
+    {
+        maniobra = Maniobra::Alcanzar;
+        veniaDetras = true;
+        tiempoEnManiobra = 0.f;
+    }
+    else if (maniobra == Maniobra::Alcanzar)
     {
         if (ventaja < -1.5f)
             veniaDetras = true;
@@ -72,7 +101,8 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
             tiempoEnManiobra = 0.f;
         }
     }
-    else if (maniobra == Maniobra::Extender && tiempoEnManiobra >= 1.5f)
+    const bool gr3 = modeloDePatrulla == ModeloAereo::HarrierGR3;
+    if (maniobra == Maniobra::Extender && tiempoEnManiobra >= (gr3 ? 1.85f : 1.5f))
     {
         maniobra = Maniobra::Volver;
         tiempoEnManiobra = 0.f;
@@ -87,8 +117,19 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
     // En el alcance busca una línea casi a la altura del jugador. Después del cruce
     // conserva su envión antes de alejarse, dando tiempo a levantar la mira y disparar.
     sf::Vector2f destino = jugador + sf::Vector2f{sentido * 5.f, 0.65f};
-    float velocidadBuscada = std::clamp(avance + 1.6f + std::max(0.f, -ventaja - 8.f) * 0.38f, 10.f, 31.f);
-    if (maniobra == Maniobra::Extender)
+    float velocidadBuscada = std::clamp(avance + (gr3 ? 2.9f : 1.6f) + std::max(0.f, -ventaja - 8.f) * 0.38f, 10.f, 31.f);
+    if (maniobra == Maniobra::Cruzar)
+    {
+        // El primer cruce empieza en el borde; recién vira cuando ambas siluetas se han separado.
+        destino = jugador + sf::Vector2f{-sentido * 6.f, 1.1f};
+        velocidadBuscada = gr3 ? 12.f : 10.f;
+    }
+    else if (maniobra == Maniobra::Salir)
+    {
+        destino = centro + sf::Vector2f{sentido * 9.f, 6.f};
+        velocidadBuscada = 18.f;
+    }
+    else if (maniobra == Maniobra::Extender)
     {
         destino = {centro.x + sentido * 8.f, jugador.y + 0.85f};
         velocidadBuscada = rapidez;
@@ -115,7 +156,7 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
     {
         const float objetivo = std::atan2(haciaDestino.y, haciaDestino.x);
         const float delta = std::remainder(objetivo - rumbo, vuelta);
-        const float giroMaximo = 2.1f * paso;
+        const float giroMaximo = (gr3 ? 1.80f : 2.1f) * paso;
         rumbo = std::remainder(rumbo + std::clamp(delta, -giroMaximo, giroMaximo), vuelta);
     }
     rapidez += std::clamp(velocidadBuscada - rapidez, -2.7f * paso, 4.2f * paso);
@@ -125,7 +166,7 @@ void RivalDeDuelo::mover(float paso, const Pucara& pucara)
 
 std::optional<sf::Vector2f> RivalDeDuelo::actualizarRafaga(float paso, const Pucara& pucara, bool permitirFuego)
 {
-    if (!permitirFuego || maniobra != Maniobra::Alcanzar)
+    if (!permitirFuego || (maniobra != Maniobra::Alcanzar && maniobra != Maniobra::Cruzar))
     {
         tirosPendientes = 0;
         tiempoDeAviso = 0.f;

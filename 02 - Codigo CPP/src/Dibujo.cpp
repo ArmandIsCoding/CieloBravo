@@ -239,7 +239,7 @@ void Dibujo::proyectado(Imagen imagen, sf::Vector2f posicion, sf::Vector2f ejeX,
     destino.draw(figura, alMundo);
 }
 
-void Dibujo::estelaDeBomba(std::span<const sf::Vector2f> puntos)
+void Dibujo::estelaDeBomba(std::span<const sf::Vector2f> puntos, bool hostil)
 {
     if (puntos.size() < 2)
         return;
@@ -251,7 +251,8 @@ void Dibujo::estelaDeBomba(std::span<const sf::Vector2f> puntos)
         const auto tramo = siguiente - anterior;
         const float fraccion = static_cast<float>(i) / static_cast<float>(puntos.size() - 1);
         const auto normal = tramo.perpendicular() * ((0.018f + 0.047f * fraccion) / std::max(tramo.length(), 0.001f));
-        const sf::Color vapor(246, 234, 203, static_cast<std::uint8_t>(150.f * fraccion));
+        auto vapor = hostil ? sf::Color(255, 110, 88) : sf::Color(246, 234, 203);
+        vapor.a = static_cast<std::uint8_t>((hostil ? 220.f : 150.f) * fraccion);
         cinta[2 * i]     = {{puntos[i].x + normal.x, -puntos[i].y - normal.y}, vapor};
         cinta[2 * i + 1] = {{puntos[i].x - normal.x, -puntos[i].y + normal.y}, vapor};
     }

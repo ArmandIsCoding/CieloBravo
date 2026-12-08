@@ -4,11 +4,13 @@
 #include <optional>
 
 class Pucara;
+enum class ModeloAereo;
 
 class RivalDeDuelo
 {
 public:
     void iniciar(const Pucara& pucara);
+    void iniciarPatrulla(ModeloAereo modelo, sf::Vector2f entrada, const Pucara& pucara);
     void retirar() { vida = 0; }
     // Cada dirección devuelta corresponde a un único disparo desde bocaDeTiro().
     std::optional<sf::Vector2f> actualizar(float paso, const Pucara& pucara, bool permitirFuego,
@@ -16,6 +18,7 @@ public:
     bool recibirImpacto(int dano = 1);
 
     bool activo() const { return vida > 0; }
+    bool enRetirada() const { return maniobra == Maniobra::Salir; }
     int integridad() const { return vida; }
     int pasadas() const { return cruces; }
     sf::Vector2f posicion() const { return centro; }
@@ -26,12 +29,14 @@ public:
     float destello() const { return brillo; }
 
 private:
-    enum class Maniobra { Alcanzar, Extender, Volver };
+    enum class Maniobra { Cruzar, Alcanzar, Extender, Volver, Salir };
     void mover(float paso, const Pucara& pucara);
     std::optional<sf::Vector2f> actualizarRafaga(float paso, const Pucara& pucara, bool permitirFuego);
     std::optional<sf::Vector2f> cubrirCalleAlta(float paso, const Pucara& pucara);
 
     Maniobra maniobra = Maniobra::Alcanzar;
+    std::optional<ModeloAereo> modeloDePatrulla;
+    float tiempoDePatrulla = 0.f;
     sf::Vector2f centro{};
     sf::Vector2f ultimoCentro{};
     float rumbo = 0.f;

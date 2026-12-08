@@ -60,6 +60,10 @@
     <ClCompile Include="src\Encuentro.cpp" />
     <ClCompile Include="src\Sonido.cpp" />
     <ClCompile Include="src\RivalDeDuelo.cpp" />
+    <ClCompile Include="src\DesembarcoChinook.cpp" />
+    <ClCompile Include="src\PasadaVulcan.cpp" />
+    <ClInclude Include="src\DesembarcoChinook.h" />
+    <ClInclude Include="src\PasadaVulcan.h" />
     <ClCompile Include="src\TanqueDeDuelo.cpp" />
     <ClCompile Include="src\VistaDelDuelo.cpp" />
     <ClCompile Include="src\FlotaBritanica.cpp" />

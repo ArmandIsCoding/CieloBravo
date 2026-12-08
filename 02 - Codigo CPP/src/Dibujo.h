@@ -35,7 +35,7 @@ public:
     void nucleoDeFuego(sf::Vector2f centro, float edad, float escala, bool sobreTierra);
 
     void paisaje(sf::Vector2f camara, sf::Vector2f vista);
-    void estelaDeBomba(std::span<const sf::Vector2f> puntos);
+    void estelaDeBomba(std::span<const sf::Vector2f> puntos, bool hostil = false);
     void sprite(Imagen imagen, sf::Vector2f posicion, float grados = 0.f,
                 sf::Vector2f escala = {1.f, 1.f}, sf::Color color = sf::Color::White);
     void proyectado(Imagen imagen, sf::Vector2f posicion, sf::Vector2f ejeX,

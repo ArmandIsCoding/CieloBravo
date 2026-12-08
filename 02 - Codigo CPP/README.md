@@ -46,9 +46,15 @@ El tablero muestra tres luces de **INTEGRIDAD**. Los tiros que llegan al centro 
 
 ### Aeronaves de la patrulla
 
+Podés ver los encuentros tal como se juegan, desde el cruce de los Harrier con el Pucará hasta la suelta de bombas del Vulcan y la salida de los soldados por la rampa del Chinook. [Ver la grabación con sonido (MP4)](capturas/EncuentrosEnLaQuebrada.mp4)
+
 ![Lámina de reconocimiento de las nueve aeronaves de la patrulla.](capturas/FlotaBritanica.webp)
 
-Desde el primer cruce vas a ver pasar otras aeronaves. El Chinook cruza la quebrada con sus dos rotores en tándem. El Harrier GR.3 camuflado pasa más rápido y el Vulcan se reconoce desde lejos por su ala delta. También patrullan el Sea Harrier, el Sea King, el Wessex, el Lynx, el Gazelle y el Scout. El tamaño del fuselaje determina dónde cuentan los impactos.
+- **Sea Harrier y Harrier GR.3.** Entran de frente, te cruzan y viran para buscarte la cola. El Sea Harrier gira más cerrado. El GR.3 camuflado abre más el viraje y recupera distancia más rápido. El destello ámbar en el morro anticipa una ráfaga de dos tiros. Si frenás y el caza te sobrepasa, tenés una oportunidad de devolverle el fuego.
+- **Avro Vulcan.** Un anillo ámbar bajo el fuselaje anuncia una tanda de hasta tres bombas. Salen espaciadas, conservan el envión de la pasada y dibujan curvas rojizas hacia el suelo. Si seguís en la zona, podés verlo dar la vuelta y hacer una segunda pasada.
+- **Chinook.** En vuelo bajo podés verlo frenar, apoyar las ruedas y dejar salir hasta tres soldados por la rampa trasera. Los refuerzos marchan y disparan junto a las tropas enemigas. Si derribás el transporte durante la descarga, los que ya bajaron siguen peleando.
+
+Los otros cinco helicópteros también se distinguen en movimiento. El Sea King alterna avance y vuelo lento, el Wessex apenas cambia de altura y el Lynx acelera en tramos cortos. El Gazelle dibuja ondulaciones amplias y el Scout avanza a impulsos más breves.
 
 Los impactos comunes hacen saltar una chispa. Al derribar una aeronave aparece un fogonazo, se abre una onda y quedan brasas entre el humo. Si la bomba toca tierra, el polvo se extiende a ras del camino. Se oye un golpe grave al comienzo y una cola que se apaga después. [Ver y escuchar las explosiones (MP4, 8,2 s)](capturas/FlotaYExplosiones.mp4)
 
@@ -68,7 +74,9 @@ Poné un punto de interrupción con **F9** en la primera línea de [Juego::actua
 | [Juego.cpp](src/Juego.cpp) | Lee los controles, avanza la simulación, sigue al avión con la cámara y ordena el dibujo del cuadro. |
 | [Pucara.cpp](src/Pucara.cpp) | Calcula empuje, giro, inercia y pérdida de velocidad en trepada. Selecciona la pose, anima ambas hélices y detecta el contacto con el camino. |
 | [Encuentro.cpp](src/Encuentro.cpp) | Distribuye los aviones, tanques y tropas. En `buscarObjetivo` podés seguir a quién apunta cada unidad. En `avanzarProyectil` podés ver qué bando recibe el impacto. |
-| [RivalDeDuelo.cpp](src/RivalDeDuelo.cpp) | Alterna la persecución, el sobrepaso y el viraje de regreso. Guarda la posición del paso anterior para detectar impactos durante el cruce. |
+| [RivalDeDuelo.cpp](src/RivalDeDuelo.cpp) | Controla el duelo del rival de cola roja y los cruces, persecuciones y virajes de los dos Harrier de patrulla. |
+| [PasadaVulcan.cpp](src/PasadaVulcan.cpp) | Recorre la ida y la vuelta del bombardero y marca el aviso y la suelta de cada bomba. |
+| [DesembarcoChinook.cpp](src/DesembarcoChinook.cpp) | Controla el descenso, la parada y el despegue. En cada salida por la rampa entrega la posición del nuevo soldado a `Encuentro`. |
 | [TanqueDeDuelo.cpp](src/TanqueDeDuelo.cpp) | Fija el rumbo al dar el aviso, emite las dos oleadas y mide el descanso. |
 | [Sonido.cpp](src/Sonido.cpp) | Mezcla los motores según el acelerador, la velocidad y la altura. Reproduce cada disparo, impacto o explosión cuando ocurre y ubica el fuego cruzado en estéreo. |
 | [FlotaBritanica.cpp](src/FlotaBritanica.cpp) | Contiene los nueve perfiles, la escala de sus fuselajes y los puntos de giro de las palas. |
