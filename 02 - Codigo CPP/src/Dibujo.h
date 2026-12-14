@@ -7,11 +7,13 @@
 #include <filesystem>
 #include <span>
 
+struct RodajeDelConvoy;
+
 enum class Imagen
 {
     QuebradaDeHumahuaca, Serranias, Pueblo, Puna, Terraplen,
     AlabeoDelPucara, HeliceTripala,
-    TanqueIngles, Disparo, Bomba, Impacto, Tropas, Trazadoras, Fuego, Cantidad
+    TanqueIngles, Disparo, Bomba, Impacto, Tropas, Trazadoras, Fuego, VehiculosDeEvacuacion, Condor, Cantidad
 };
 
 inline constexpr float alturaDelSuelo = -4.25f;
@@ -30,11 +32,16 @@ public:
     void aeronave(ModeloAereo modelo, sf::Vector2f centro, float rumboGrados, float tiempo,
                   float destello = 0.f, bool colaRoja = false);
     void tropa(sf::Vector2f pies, bool amiga, bool derecha, int cuadro);
+    void vehiculoDeEvacuacion(std::size_t modelo, sf::Vector2f apoyo, const RodajeDelConvoy& rodaje,
+                              bool averiado, float destello);
+    void helicopteroDeRescate(sf::Vector2f centro, float inclinacion, float tiempo);
     void tiroDeBando(sf::Vector2f centro, float grados, bool aliado);
     void avisoDeDisparo(sf::Vector2f centro, float intensidad);
+    void senalDeRadio(sf::Vector2f centro, float progreso);
+    void escudoDeTropa(sf::Vector2f helicoptero, sf::Vector2f soldado);
     void nucleoDeFuego(sf::Vector2f centro, float edad, float escala, bool sobreTierra);
 
-    void paisaje(sf::Vector2f camara, sf::Vector2f vista);
+    void paisaje(sf::Vector2f camara, sf::Vector2f vista, bool rutaDeEvacuacion = false);
     void estelaDeBomba(std::span<const sf::Vector2f> puntos, bool hostil = false);
     void sprite(Imagen imagen, sf::Vector2f posicion, float grados = 0.f,
                 sf::Vector2f escala = {1.f, 1.f}, sf::Color color = sf::Color::White);

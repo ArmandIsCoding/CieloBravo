@@ -68,6 +68,26 @@ bool Pucara::recibirImpacto()
     return true;
 }
 
+void Pucara::reiniciar(sf::Vector2f posicion)
+{
+    estructura = integridadMaxima;
+    esperaTrasElChoque = 0.f;
+    proteccionRestante = 0.f;
+    centro = posicion;
+    velocidadDeVuelo = {velocidadDeCrucero, 0.f};
+    anguloDeCabeceo = 0.f;
+    rapidez = velocidadDeCrucero;
+    empuje = 0.f;
+    aerofreno = 0.f;
+    velocidadDeGiro = 0.f;
+    sentidoHorizontal = 1.f;
+    enPerdida = false;
+    anguloDeAlabeo = 0.f;
+    velocidadDeAlabeo = 0.f;
+    deRegreso = false;
+    faseDeHelices = 0.f;
+}
+
 void Pucara::iniciarReaparicion()
 {
     estructura = 0;

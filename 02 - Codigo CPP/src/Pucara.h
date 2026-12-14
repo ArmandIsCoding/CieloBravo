@@ -32,6 +32,7 @@ public:
     bool enVuelo() const { return esperaTrasElChoque <= 0.f; }
     int integridad() const { return estructura; }
     bool recibirImpacto();
+    void reiniciar(sf::Vector2f posicion = {-3.f, alturaInicial});
 
     // Usa el mismo pivote y orientación que el dibujo para ubicar las bocas de salida.
     sf::Vector2f anclaje(sf::Vector2f punto) const;

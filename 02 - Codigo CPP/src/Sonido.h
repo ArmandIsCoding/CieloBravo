@@ -18,12 +18,16 @@ public:
     Sonido& operator=(const Sonido&) = delete;
 
     void actualizarMotor(float paso, const Pucara& pucara);
+    void actualizarRescate(float paso, sf::Vector2f posicion, sf::Vector2f centroCamara,
+                           sf::Vector2f tamanoVista, bool entrego);
+    void detenerMotores();
     void reproducir(const EventoSonoro& evento, sf::Vector2f camara, sf::Vector2f vista);
     void pausar();
 
 private:
     // Las muestras deben vivir más que las voces que las tienen asociadas.
-    sf::SoundBuffer muestraMotor, muestraRasante, muestraDisparo, muestraImpacto, muestraExplosion;
-    std::optional<sf::Sound> motor, rasante;
-    std::vector<sf::Sound> tirosPropios, tirosAjenos, impactos, explosiones;
+    sf::SoundBuffer muestraMotor, muestraRasante, muestraDisparo, muestraImpacto, muestraExplosion, muestraRadio;
+    sf::SoundBuffer muestraRescate, muestraEntrega;
+    std::optional<sf::Sound> motor, rasante, rotor;
+    std::vector<sf::Sound> tirosPropios, tirosAjenos, impactos, explosiones, radio, entrega;
 };

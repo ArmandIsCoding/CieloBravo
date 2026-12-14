@@ -22,8 +22,24 @@
     <ClCompile Include="src\RivalDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\DesembarcoChinook.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\PasadaVulcan.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\ConvoyEvacuacion.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\HelicopteroDeRescate.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\TableroMision.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\EncuentroDeEscolta.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\ApoyoDeTropas.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\HostigamientoRasante.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\RadioDelScout.cpp"><Filter>Código</Filter></ClCompile>
+    <ClCompile Include="src\EscoltaEnTierra.cpp"><Filter>Código</Filter></ClCompile>
     <ClInclude Include="src\DesembarcoChinook.h"><Filter>Código</Filter></ClInclude>
     <ClInclude Include="src\PasadaVulcan.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\ConvoyEvacuacion.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\HelicopteroDeRescate.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\RodajeDelConvoy.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\TableroMision.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\RutaDeEvacuacion.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\ApoyoDeTropas.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\HostigamientoRasante.h"><Filter>Código</Filter></ClInclude>
+    <ClInclude Include="src\RadioDelScout.h"><Filter>Código</Filter></ClInclude>
     <ClCompile Include="src\TanqueDeDuelo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\VistaDelDuelo.cpp"><Filter>Código</Filter></ClCompile>
     <ClCompile Include="src\FlotaBritanica.cpp"><Filter>Código</Filter></ClCompile>
@@ -59,8 +75,10 @@
     <CopyFileToFolders Include="arte\Terraplen.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Tablero.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Tropas.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\VehiculosDeEvacuacion.png"><Filter>Arte</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="arte\Condor.png"><Filter>Arte</Filter></CopyFileToFolders>
     <CopyFileToFolders Include="arte\Trazadoras.png"><Filter>Arte</Filter></CopyFileToFolders>
-    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav"><Filter>Sonidos</Filter></CopyFileToFolders>
+    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav;sonidos\Radio.wav;sonidos\Rescate.wav;sonidos\Entrega.wav"><Filter>Sonidos</Filter></CopyFileToFolders>
     <None Include="README.md" />
     <None Include="SFML.targets" />
   </ItemGroup>

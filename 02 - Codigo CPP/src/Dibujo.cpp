@@ -1,4 +1,6 @@
 #include "Dibujo.h"
+#include "RodajeDelConvoy.h"
+#include "RutaDeEvacuacion.h"
 
 #include <algorithm>
 #include <cmath>
@@ -19,6 +21,48 @@ struct DatosDeImagen
 constexpr int ladoCuadro = 300;
 constexpr int columnasAtlas = 9;
 constexpr float pixelesDelPucaraPorUnidad = 88.f;
+constexpr sf::Vector2i celdaDelVehiculo{256, 128};
+constexpr float pisoDelVehiculo = 119.5f;
+
+// Se hace una sola vez al cargar. La mitad izquierda conserva las carrocerías
+// y la derecha guarda los seis neumáticos en las mismas coordenadas locales.
+sf::Image separarRuedas(const sf::Image& original)
+{
+    constexpr sf::Vector2u esperado{celdaDelVehiculo.x, celdaDelVehiculo.y * static_cast<unsigned>(chasisDelConvoy.size())};
+    if (original.getSize() != esperado)
+        throw std::runtime_error("Las dimensiones de VehiculosDeEvacuacion.png no coinciden con la grilla.");
+    sf::Image capas({2 * esperado.x, esperado.y}, sf::Color::Transparent);
+    if (!capas.copy(original, {0, 0}))
+        throw std::runtime_error("No se pudo preparar el atlas del convoy.");
+    for (std::size_t i = 0; i < chasisDelConvoy.size(); ++i)
+    {
+        const auto& chasis = chasisDelConvoy[i];
+        const float radio = chasis.radio;
+        const float centroY = static_cast<float>(i * celdaDelVehiculo.y) + pisoDelVehiculo - radio;
+        for (const float centroX : chasis.ejes)
+        {
+            for (unsigned y = static_cast<unsigned>(centroY - radio - 2); y < centroY + radio + 2; ++y)
+                for (unsigned x = static_cast<unsigned>(centroX - radio - 2); x < centroX + radio + 2; ++x)
+                {
+                    const float dx = x + 0.5f - centroX, dy = y + 0.5f - centroY;
+                    const float distancia = std::hypot(dx, dy);
+                    if (distancia > radio + 1.75f)
+                        continue;
+
+                    // Queda sombra en el paso de rueda al subir la suspensión.
+                    capas.setPixel({x, y}, dy < 0.f ? sf::Color(32, 27, 26) : sf::Color::Transparent);
+                    if (distancia < radio + 0.5f)
+                    {
+                        auto pixel = original.getPixel({x, y});
+                        const float borde = std::min(1.f, radio + 0.5f - distancia);
+                        pixel.a = static_cast<std::uint8_t>(pixel.a * borde);
+                        capas.setPixel({x + esperado.x, y}, pixel);
+                    }
+                }
+        }
+    }
+    return capas;
+}
 
 sf::Vector2i esquinaDelCuadro(int cuadro)
 {
@@ -40,7 +84,9 @@ constexpr DatosDeImagen catalogo[] = {
     {"Impacto.png", {33, 33}, 32.f, {0.5f, 0.5f}},
     {"Tropas.png", {80, 72}, 72.f, {0.5f, 0.f}},
     {"Trazadoras.png", {21, 13}, 34.f, {0.5f, 0.5f}},
-    {"Fuego.png", {192, 192}, 96.f, {0.5f, 0.5f}}
+    {"Fuego.png", {192, 192}, 96.f, {0.5f, 0.5f}},
+    {"VehiculosDeEvacuacion.png", {256, 384}, 1.f, {0.f, 0.f}},
+    {"Condor.png", {2172, 724}, 600.f, {1506.f / 2172.f, 1.f - 360.f / 724.f}}
 };
 static_assert(std::size(catalogo) == static_cast<std::size_t>(Imagen::Cantidad));
 }
@@ -59,12 +105,19 @@ Dibujo::Dibujo(sf::RenderTarget& destino, const std::filesystem::path& carpetaAr
             if (!texturas[i].loadFromImage(atlas))
                 throw std::runtime_error("No se pudo cargar el atlas de alabeo en la GPU.");
         }
+        else if (i == static_cast<std::size_t>(Imagen::VehiculosDeEvacuacion))
+        {
+            if (!texturas[i].loadFromImage(separarRuedas(sf::Image(archivo))))
+                throw std::runtime_error("No se pudo cargar el convoy en la GPU.");
+        }
         else if (!texturas[i].loadFromFile(archivo))
             throw std::runtime_error(std::string("No se pudo cargar arte/") + catalogo[i].archivo);
         // Las poses y hélices se reducen y giran en pantalla; el filtrado evita
         // que los detalles delgados parpadeen al pasar de un píxel al siguiente.
         const bool filtrar = esAtlas || i == static_cast<std::size_t>(Imagen::HeliceTripala)
-                                     || i == static_cast<std::size_t>(Imagen::TanqueIngles);
+                                     || i == static_cast<std::size_t>(Imagen::Condor)
+                                     || i == static_cast<std::size_t>(Imagen::TanqueIngles)
+                                     || i == static_cast<std::size_t>(Imagen::VehiculosDeEvacuacion);
         texturas[i].setSmooth(filtrar);
         if (filtrar)
             (void)texturas[i].generateMipmap();
@@ -154,6 +207,96 @@ void Dibujo::tropa(sf::Vector2f pies, bool amiga, bool derecha, int cuadro)
     destino.draw(soldado);
 }
 
+void Dibujo::vehiculoDeEvacuacion(std::size_t modelo, sf::Vector2f apoyo, const RodajeDelConvoy& rodaje,
+                                 bool averiado, float destello)
+{
+    const auto& textura = texturas[static_cast<std::size_t>(Imagen::VehiculosDeEvacuacion)];
+    const auto fila = static_cast<int>(modelo) * celdaDelVehiculo.y;
+    const auto& chasis = chasisDelConvoy[modelo];
+    const auto dibujarPieza = [&](sf::Sprite& pieza)
+    {
+        pieza.setScale({chasis.escala, chasis.escala});
+        if (averiado)
+            pieza.setColor(sf::Color(104, 95, 87));
+        destino.draw(pieza);
+        if (destello > 0.f)
+        {
+            const auto alfa = static_cast<std::uint8_t>(std::clamp(destello / 0.24f, 0.f, 1.f) * 103.f);
+            pieza.setColor(sf::Color(255, 126, 76, alfa));
+            destino.draw(pieza, sf::BlendAdd);
+        }
+    };
+
+    // La caja es rígida. La diferencia entre los dos amortiguadores determina
+    // la inclinación, sin alterar la posición ni el radio de los neumáticos.
+    const float distancia = chasis.ejes[1] - chasis.ejes[0];
+    const float centro = (chasis.ejes[0] + chasis.ejes[1]) * 0.5f;
+    const float elevacion = (rodaje.altura[0] + rodaje.altura[1]) * 0.5f;
+    const float radio = chasis.radio * chasis.escala;
+    sf::Sprite carroceria(textura, {{0, fila}, celdaDelVehiculo});
+    carroceria.setOrigin({centro, pisoDelVehiculo - chasis.radio});
+    carroceria.setPosition({apoyo.x + (centro - 128.f) * chasis.escala, -apoyo.y - radio - elevacion * chasis.escala});
+    carroceria.setRotation(sf::radians(std::atan2(rodaje.altura[0] - rodaje.altura[1], distancia)));
+    dibujarPieza(carroceria);
+
+    // Rodadura sin deslizamiento. El giro depende del camino de esta unidad,
+    // incluso si se salió de cámara o se quedó atrás.
+    for (std::size_t eje = 0; eje < chasis.ejes.size(); ++eje)
+    {
+        const int borde = static_cast<int>(chasis.ejes[eje]) - 32;
+        sf::Sprite rueda(textura, {{celdaDelVehiculo.x + borde, fila + 64}, {64, 64}});
+        rueda.setOrigin({chasis.ejes[eje] - borde, pisoDelVehiculo - chasis.radio - 64.f});
+        rueda.setPosition({apoyo.x + chasis.desplazamientoX(eje), -apoyo.y - radio});
+        rueda.setRotation(sf::radians(rodaje.recorrido / radio + (eje == 0 ? 0.f : 1.2f)));
+        dibujarPieza(rueda);
+    }
+}
+
+void Dibujo::helicopteroDeRescate(sf::Vector2f centro, float inclinacion, float tiempo)
+{
+    const auto i = static_cast<std::size_t>(Imagen::Condor);
+    const auto& ficha = catalogo[i];
+    const float pixel = 1.f / ficha.pixelesPorUnidad;
+    sf::Transform desdeElSprite;
+    desdeElSprite.translate({centro.x, -centro.y}).rotate(sf::degrees(-inclinacion))
+        .scale({pixel, pixel}).translate({-ficha.pixeles.x * ficha.pivote.x, -ficha.pixeles.y * (1.f - ficha.pivote.y)});
+    destino.draw(sf::Sprite(texturas[i]), desdeElSprite);
+
+    // El rotor principal se ve casi de canto y el de cola de perfil.
+    const auto rotor = [&](sf::Vector2f buje, float radio, float fase, float proyeccion, float grosor)
+    {
+        const float c = std::cos(fase), s = std::sin(fase);
+        const sf::Vector2f eje{radio * c, radio * s * proyeccion};
+        const sf::Vector2f canto{-grosor * s, grosor * c};
+        for (float lado : {-1.f, 1.f})
+        {
+            const auto punta = buje + eje * lado;
+            const auto marca = buje + eje * (0.9f * lado);
+            const sf::Color pala{35, 48, 58, 232}, reflejo{106, 125, 133, 236}, extremo{255, 190, 80};
+            const sf::Vertex vertices[]{{buje - canto, reflejo}, {buje + canto, pala},
+                {marca - canto, reflejo}, {marca + canto, pala},
+                {punta - canto, extremo}, {punta + canto, extremo}};
+            destino.draw(vertices, 6, sf::PrimitiveType::TriangleStrip, desdeElSprite);
+        }
+    };
+    rotor({1506.f, 49.f}, 1070.f, tiempo * 22.f, 0.052f, 13.f);
+    rotor({184.f, 311.f}, 177.f, -tiempo * 52.f, 1.f, 15.f);
+
+    // El mismo celeste que usa la asistencia en el tablero.
+    const sf::Vector2f marca{centro.x, -centro.y - 1.13f};
+    const sf::Color sombra{20, 37, 49}, luz{104, 239, 238};
+    const sf::Vertex insignia[]{
+        {marca + sf::Vector2f{-0.31f, -0.08f}, sombra}, {marca + sf::Vector2f{-0.31f, 0.07f}, sombra},
+        {marca + sf::Vector2f{0.f, 0.08f}, sombra}, {marca + sf::Vector2f{0.f, 0.25f}, sombra},
+        {marca + sf::Vector2f{0.31f, -0.08f}, sombra}, {marca + sf::Vector2f{0.31f, 0.07f}, sombra}};
+    destino.draw(insignia, 6, sf::PrimitiveType::TriangleStrip);
+    const sf::Vertex interior[]{
+        {marca + sf::Vector2f{-0.26f, -0.04f}, luz}, {marca + sf::Vector2f{-0.26f, 0.046f}, luz},
+        {marca + sf::Vector2f{0.f, 0.10f}, luz}, {marca + sf::Vector2f{0.f, 0.20f}, luz},
+        {marca + sf::Vector2f{0.26f, -0.04f}, luz}, {marca + sf::Vector2f{0.26f, 0.046f}, luz}};
+    destino.draw(interior, 6, sf::PrimitiveType::TriangleStrip);
+}
+
 void Dibujo::tiroDeBando(sf::Vector2f centro, float grados, bool aliado)
 {
     const auto i = static_cast<std::size_t>(Imagen::Trazadoras);
@@ -180,6 +323,43 @@ void Dibujo::avisoDeDisparo(sf::Vector2f centro, float intensidad)
     anillo.setOutlineColor(sf::Color(255, 217, 140, static_cast<std::uint8_t>(120.f + 135.f * avance)));
     anillo.setOutlineThickness(0.04f + 0.025f * avance);
     destino.draw(anillo);
+}
+
+void Dibujo::senalDeRadio(sf::Vector2f centro, float progreso)
+{
+    // Las tres ondas violetas se encienden desde la antena hacia afuera.
+    const sf::Vector2f antena{centro.x, -centro.y - 1.02f};
+    for (int onda = 0; onda < 3; ++onda)
+    {
+        const float radio = 0.30f + onda * 0.25f;
+        const float carga = std::clamp(progreso * 3.f - onda, 0.f, 1.f);
+        const sf::Color color{231, 196, 255, static_cast<std::uint8_t>(65.f + 190.f * carga)};
+        std::array<sf::Vertex, 18> tira{};
+        for (int i = 0; i <= 8; ++i)
+        {
+            const float angulo = -1.03f + 2.06f * i / 8.f;
+            const sf::Vector2f radial{std::sin(angulo), -std::cos(angulo)};
+            tira[2 * i]     = {antena + radio * radial, color};
+            tira[2 * i + 1] = {antena + (radio + 0.065f) * radial, color};
+        }
+        destino.draw(tira.data(), tira.size(), sf::PrimitiveType::TriangleStrip);
+    }
+}
+
+void Dibujo::escudoDeTropa(sf::Vector2f helicoptero, sf::Vector2f soldado)
+{
+    const sf::Vertex enlace[]{
+        {{helicoptero.x, -helicoptero.y + 0.45f}, sf::Color(255, 217, 137, 58)},
+        {{soldado.x, -soldado.y - 0.62f}, sf::Color(255, 217, 137, 135)}
+    };
+    destino.draw(enlace, 2, sf::PrimitiveType::Lines);
+    sf::CircleShape escudo(0.62f, 12);
+    escudo.setOrigin({0.62f, 0.62f});
+    escudo.setPosition({soldado.x, -soldado.y});
+    escudo.setFillColor(sf::Color(241, 173, 74, 39));
+    escudo.setOutlineColor(sf::Color(255, 224, 145, 235));
+    escudo.setOutlineThickness(0.06f);
+    destino.draw(escudo);
 }
 
 void Dibujo::nucleoDeFuego(sf::Vector2f centro, float edad, float escala, bool sobreTierra)
@@ -259,7 +439,7 @@ void Dibujo::estelaDeBomba(std::span<const sf::Vector2f> puntos, bool hostil)
     destino.draw(cinta);
 }
 
-void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
+void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista, bool rutaDeEvacuacion)
 {
     // Las piezas conservan sus medidas en el mundo, incluso en ventanas muy anchas.
     auto recorrerTramos = [&](float ancho, float paralaje, float origen, auto dibujar)
@@ -295,7 +475,8 @@ void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
     {
         const bool impar = fila % 2 != 0;
         const float altura = baseNubes + fila * distanciaEntreFilas;
-        recorrerTramos(impar ? 26.f : 22.5f, impar ? 0.32f : 0.24f, fila * 8.3f, [&](float x, int indice) {
+        const float paralajeNubes = (impar ? 0.32f : 0.24f) * (rutaDeEvacuacion ? 0.52f : 1.f);
+        recorrerTramos(impar ? 26.f : 22.5f, paralajeNubes, fila * 8.3f, [&](float x, int indice) {
             const bool corta = (fila + indice) % 2 != 0;
             const float escala = (corta ? 0.74f : 0.66f) / catalogo[i].pixelesPorUnidad;
             sf::Transform situar;
@@ -333,9 +514,17 @@ void Dibujo::paisaje(sf::Vector2f camara, sf::Vector2f vista)
     const auto tramo = medida(recorrido.front());
     const float pieDelPaisaje = alturaDelSuelo + std::max(0.f, pieDeVista - alturaDelSuelo) * 0.45f;
     if (pieDelPaisaje + tramo.y >= pieDeVista)
-        recorrerTramos(tramo.x, paralajeDelValle, 0.f, [&](float x, int indice) {
-            const int orden = (indice % cantidadDePaisajes + cantidadDePaisajes) % cantidadDePaisajes;
-            sprite(recorrido[orden], {x, pieDelPaisaje});
+        recorrerTramos(tramo.x, rutaDeEvacuacion ? RutaDeEvacuacion::paralaje : paralajeDelValle, 0.f, [&](float x, int indice) {
+            if (rutaDeEvacuacion)
+            {
+                const int orden = std::clamp(indice / RutaDeEvacuacion::laminasPorTramo, 0, cantidadDePaisajes - 1);
+                sprite(recorrido[orden], {x, pieDelPaisaje}, 0.f, {indice % 2 == 0 ? 1.f : -1.f, 1.f});
+            }
+            else
+            {
+                const int orden = (indice % cantidadDePaisajes + cantidadDePaisajes) % cantidadDePaisajes;
+                sprite(recorrido[orden], {x, pieDelPaisaje});
+            }
         });
 
     if (pieDeVista < alturaDelSuelo)

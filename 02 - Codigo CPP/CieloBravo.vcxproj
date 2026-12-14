@@ -62,8 +62,24 @@
     <ClCompile Include="src\RivalDeDuelo.cpp" />
     <ClCompile Include="src\DesembarcoChinook.cpp" />
     <ClCompile Include="src\PasadaVulcan.cpp" />
+    <ClCompile Include="src\ConvoyEvacuacion.cpp" />
+    <ClCompile Include="src\HelicopteroDeRescate.cpp" />
+    <ClCompile Include="src\TableroMision.cpp" />
+    <ClCompile Include="src\EncuentroDeEscolta.cpp" />
+    <ClCompile Include="src\ApoyoDeTropas.cpp" />
+    <ClCompile Include="src\HostigamientoRasante.cpp" />
+    <ClCompile Include="src\RadioDelScout.cpp" />
+    <ClCompile Include="src\EscoltaEnTierra.cpp" />
     <ClInclude Include="src\DesembarcoChinook.h" />
     <ClInclude Include="src\PasadaVulcan.h" />
+    <ClInclude Include="src\ConvoyEvacuacion.h" />
+    <ClInclude Include="src\HelicopteroDeRescate.h" />
+    <ClInclude Include="src\RodajeDelConvoy.h" />
+    <ClInclude Include="src\TableroMision.h" />
+    <ClInclude Include="src\RutaDeEvacuacion.h" />
+    <ClInclude Include="src\ApoyoDeTropas.h" />
+    <ClInclude Include="src\HostigamientoRasante.h" />
+    <ClInclude Include="src\RadioDelScout.h" />
     <ClCompile Include="src\TanqueDeDuelo.cpp" />
     <ClCompile Include="src\VistaDelDuelo.cpp" />
     <ClCompile Include="src\FlotaBritanica.cpp" />
@@ -103,8 +119,10 @@
     <CopyFileToFolders Include="arte\Terraplen.png" />
     <CopyFileToFolders Include="arte\Tablero.png" />
     <CopyFileToFolders Include="arte\Tropas.png" />
+    <CopyFileToFolders Include="arte\VehiculosDeEvacuacion.png" />
+    <CopyFileToFolders Include="arte\Condor.png" />
     <CopyFileToFolders Include="arte\Trazadoras.png" />
-    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav">
+    <CopyFileToFolders Include="sonidos\Motor.wav;sonidos\Rasante.wav;sonidos\Disparo.wav;sonidos\Impacto.wav;sonidos\Explosion.wav;sonidos\Radio.wav;sonidos\Rescate.wav;sonidos\Entrega.wav">
       <DestinationFolders>$(OutDir)sonidos\</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

@@ -1,6 +1,6 @@
 # Cielo Bravo en C++ y SFML
 
-Arrancás al mando de un Pucará gris claro, a ocho unidades sobre la pista de la Quebrada de Humahuaca. En la ventana inicial se ven 23 unidades de alto. La cámara anticipa la trepada y, a medida que ganás altura, los cerros salen de cuadro y aparecen otras capas de nubes. Podés seguir subiendo. En vuelo horizontal quedan dos tercios de pantalla delante de la nariz.
+Arrancás al mando de un Pucará gris claro sobre la Quebrada de Humahuaca. La cámara anticipa la trepada y, a medida que ganás altura, los cerros salen de cuadro y aparecen otras capas de nubes. En vuelo horizontal quedan dos tercios de pantalla delante de la nariz.
 
 Si seguís hacia la derecha, los cerros estriados dan paso a un pueblo con cardones y puestos de tejidos. Después el horizonte se abre y aparece el mojón de la Ruta 40 entre los pastos de la puna. Si das media vuelta, vas a reconocer esos mismos lugares en orden inverso.
 
@@ -20,6 +20,8 @@ Si seguís hacia la derecha, los cerros estriados dan paso a un pueblo con cardo
 | **Hacia la punta** | Bajás la nariz. Usá **→ / D** si el avión mira a la derecha, o **← / A** si mira a la izquierda. |
 | **Espacio** | Un toque suelta cuatro disparos. Si mantenés la barra, encadenás hasta tres ráfagas por cargador. Al vaciarlo, se recarga solo en 1,4 segundos. |
 | **B** | Soltás una bomba por pulsación. Sale con el envión del avión, se adelanta y va inclinando la punta. La estela marca la curva que ya recorrió. |
+| **Enter / R** | Enter inicia la escolta. En el resultado, Enter o R te devuelve al comienzo de la misión. R también reinicia durante el vuelo. |
+| **F2** | Alternás entre la escolta y vuelo libre. |
 | **Esc** | Cerrás la demo. |
 
 Con el stick izquierdo usás las mismas direcciones. Hacia arriba das motor y hacia abajo abrís el aerofreno. Hacia la cola levantás la nariz y hacia la punta la bajás. Podés combinar los dos ejes en diagonal. El velocímetro marca **MOTOR +** al acelerar y **AEROFRENO** al frenar. Al soltar el mando, el freno se recoge y, en vuelo nivelado, la velocidad vuelve gradualmente a la marca blanca de crucero.
@@ -30,7 +32,25 @@ Si bajás cerca del terraplén, las hélices levantan una estela de polvo. La nu
 
 En una pasada baja, escuchá cómo sube el tono de los dos motores al dar potencia y cómo crece el soplido del aire sobre el terraplén. Al abrir el aerofreno, el tono baja a medida que perdés velocidad. Con **Espacio** se oyen cuatro golpes secos por ráfaga. Los impactos tienen un repique metálico corto. Cuando la bomba toca el suelo o un blanco, queda un retumbo grave que dura más. [Ver y escuchar una pasada de 10 segundos](capturas/PasadaConSonido.mp4)
 
-### El duelo de la Ruta 40
+### Último cruce de la Quebrada
+
+[![Las ruedas del convoy giran sobre el ripio mientras Cóndor baja suministros al Unimog.](capturas/ConvoyYCondor.webp)](capturas/ConvoyYCondor.mp4)
+
+[Ver la entrega con sonido (MP4, 7 s)](capturas/ConvoyYCondor.mp4) · En **0:04** el Unimog recupera el cuarto punto de integridad sin detenerse.
+
+El Unimog argentino encabeza la evacuación. Lo siguen un minibús y una camioneta. Procurá que al menos dos lleguen a la meta. El convoy avanza a un ritmo parecido al del Pucará en crucero. Si te alejás, una flecha en el panel indica hacia dónde quedó. [Ver los sprites del convoy](arte/VehiculosDeEvacuacion.png)
+
+**Cóndor** es el [helicóptero de apoyo de la Fuerza Aérea Argentina](arte/Condor.png). Lo reconocés por la escarapela, los paneles naranja y la marca celeste sobre el rotor. Lleva una caja de suministros por tramo. Cuando un vehículo recibe daño, Cóndor se acerca al que tiene menos integridad y baja la caja con un cable. La entrega recupera **un punto** y se confirma con un sonido y un **+1** sobre el vehículo. Si el vehículo se pierde antes de recibirla, Cóndor conserva la carga para otro. La ayuda es automática y las cargas no se acumulan.
+
+| Tramo | Qué vas a encontrar |
+| --- | --- |
+| **Serranías** | El Lynx y el Gazelle hostigan al Pucará en vuelo rasante. Entre sus pasadas, cuidá a los vehículos del fuego de tierra. |
+| **Pueblo** | El Scout avisa por radio. Si interrumpís la transmisión, evitás que el Chinook baje tropas en el camino. Una llamada confirmada trae el refuerzo. |
+| **Puna** | El Vulcan anuncia sus bombas en ámbar y los Harrier intentan arrastrarte al combate aéreo. Los vehículos reciben daño aunque estén fuera de cámara. |
+
+Al terminar, el resultado muestra cuántos vehículos llegaron, la integridad del Pucará y el tiempo de vuelo. Si cae el Pucará antes de que lleguen dos vehículos o se pierden dos vehículos, termina la escolta.
+
+### El duelo de la Ruta 40 en vuelo libre
 
 [Ver y escuchar el duelo en la demo](capturas/DueloRuta40.mp4)
 
@@ -53,8 +73,9 @@ Podés ver los encuentros tal como se juegan, desde el cruce de los Harrier con 
 - **Sea Harrier y Harrier GR.3.** Entran de frente, te cruzan y viran para buscarte la cola. El Sea Harrier gira más cerrado. El GR.3 camuflado abre más el viraje y recupera distancia más rápido. El destello ámbar en el morro anticipa una ráfaga de dos tiros. Si frenás y el caza te sobrepasa, tenés una oportunidad de devolverle el fuego.
 - **Avro Vulcan.** Un anillo ámbar bajo el fuselaje anuncia una tanda de hasta tres bombas. Salen espaciadas, conservan el envión de la pasada y dibujan curvas rojizas hacia el suelo. Si seguís en la zona, podés verlo dar la vuelta y hacer una segunda pasada.
 - **Chinook.** En vuelo bajo podés verlo frenar, apoyar las ruedas y dejar salir hasta tres soldados por la rampa trasera. Los refuerzos marchan y disparan junto a las tropas enemigas. Si derribás el transporte durante la descarga, los que ya bajaron siguen peleando.
-
-Los otros cinco helicópteros también se distinguen en movimiento. El Sea King alterna avance y vuelo lento, el Wessex apenas cambia de altura y el Lynx acelera en tramos cortos. El Gazelle dibuja ondulaciones amplias y el Scout avanza a impulsos más breves.
+- **Lynx y Gazelle.** Buscan al Pucará cuando pasa cerca del suelo. El Lynx acelera y encadena tres rombos en una línea. El Gazelle ondula y abre dos tiros en abanico. El aro ámbar en el morro te da tiempo para subir y cortar la ráfaga.
+- **Sea King y Wessex.** Mirá a quién acompañan. El Sea King cubre a un soldado de banda roja con un escudo dorado que absorbe una bala por salida. Una bomba atraviesa el escudo. El Wessex se acerca a su infantería y, cuando encuentra tropas de banda celeste, les dispara después del aviso ámbar.
+- **Scout.** Si te encuentra, se frena y enciende tres ondas violetas sobre el rotor. Tenés algo más de un segundo para alejarte o derribarlo antes del segundo pitido. Cuando completa la llamada, llega un Chinook si se ve el suelo o un Harrier GR.3 si estás en altura. El refuerzo entra por el borde con la misma señal violeta.
 
 Los impactos comunes hacen saltar una chispa. Al derribar una aeronave aparece un fogonazo, se abre una onda y quedan brasas entre el humo. Si la bomba toca tierra, el polvo se extiende a ras del camino. Se oye un golpe grave al comienzo y una cola que se apaga después. [Ver y escuchar las explosiones (MP4, 8,2 s)](capturas/FlotaYExplosiones.mp4)
 
@@ -66,7 +87,7 @@ Abajo del velocímetro, el **CARGADOR** muestra doce cartuchos agrupados de a cu
 
 ## Seguir un cuadro en el depurador
 
-Poné un punto de interrupción con **F9** en la primera línea de [Juego::actualizar](src/Juego.cpp). Presioná **F5** y usá **F11** para entrar en la actualización del Pucará. Inspeccioná `mando`, `anguloDeCabeceo` y `velocidadDeVuelo` en **Variables locales**. Al girar, la nariz cambia de rumbo antes que la velocidad. La simulación avanza en pasos de 1/60 de segundo y limita el tiempo acumulado al continuar desde una pausa del depurador.
+Poné un punto de interrupción con **F9** en la llamada a `pucara.actualizar` dentro de [Juego::actualizar](src/Juego.cpp). Presioná **F5**, iniciá la escolta con **Enter** y usá **F11** para entrar en la actualización del Pucará. Inspeccioná `mando`, `anguloDeCabeceo` y `velocidadDeVuelo` en **Variables locales**. Al girar, la nariz cambia de rumbo antes que la velocidad. La simulación avanza en pasos de 1/60 de segundo y limita el tiempo acumulado al continuar desde una pausa del depurador.
 
 | Archivo | Qué podés seguir |
 | --- | --- |
@@ -74,9 +95,16 @@ Poné un punto de interrupción con **F9** en la primera línea de [Juego::actua
 | [Juego.cpp](src/Juego.cpp) | Lee los controles, avanza la simulación, sigue al avión con la cámara y ordena el dibujo del cuadro. |
 | [Pucara.cpp](src/Pucara.cpp) | Calcula empuje, giro, inercia y pérdida de velocidad en trepada. Selecciona la pose, anima ambas hélices y detecta el contacto con el camino. |
 | [Encuentro.cpp](src/Encuentro.cpp) | Distribuye los aviones, tanques y tropas. En `buscarObjetivo` podés seguir a quién apunta cada unidad. En `avanzarProyectil` podés ver qué bando recibe el impacto. |
+| [EncuentroDeEscolta.cpp](src/EncuentroDeEscolta.cpp) | Programa los encuentros de cada tramo según el avance del convoy y pide al Chinook si el Scout confirma la llamada. |
+| [ConvoyEvacuacion.cpp](src/ConvoyEvacuacion.cpp) | Avanza los tres vehículos, registra impactos y conserva las llegadas y las bajas. |
+| [HelicopteroDeRescate.cpp](src/HelicopteroDeRescate.cpp) | Controla la posición de Cóndor respecto del convoy, la elección del vehículo y la entrega de suministros. [Indicaciones de arte](../00%20-%20Arte/galeria/condor.txt) |
+| [RodajeDelConvoy.h](src/RodajeDelConvoy.h) | Define los ejes, el radio de los neumáticos y la suspensión de cada vehículo. El giro depende de la distancia que recorre cada uno. |
 | [RivalDeDuelo.cpp](src/RivalDeDuelo.cpp) | Controla el duelo del rival de cola roja y los cruces, persecuciones y virajes de los dos Harrier de patrulla. |
 | [PasadaVulcan.cpp](src/PasadaVulcan.cpp) | Recorre la ida y la vuelta del bombardero y marca el aviso y la suelta de cada bomba. |
 | [DesembarcoChinook.cpp](src/DesembarcoChinook.cpp) | Controla el descenso, la parada y el despegue. En cada salida por la rampa entrega la posición del nuevo soldado a `Encuentro`. |
+| [HostigamientoRasante.cpp](src/HostigamientoRasante.cpp) | Mueve al Lynx y al Gazelle y anuncia sus descargas cuando el Pucará vuela bajo. |
+| [ApoyoDeTropas.cpp](src/ApoyoDeTropas.cpp) y [EscoltaEnTierra.cpp](src/EscoltaEnTierra.cpp) | Seleccionan la tropa que recibe apoyo, consumen el escudo del Sea King y dirigen el fuego de cobertura del Wessex. |
+| [RadioDelScout.cpp](src/RadioDelScout.cpp) | Mide el contacto con el Pucará. Al completar la transmisión, `Encuentro` reserva una plaza para el refuerzo. |
 | [TanqueDeDuelo.cpp](src/TanqueDeDuelo.cpp) | Fija el rumbo al dar el aviso, emite las dos oleadas y mide el descanso. |
 | [Sonido.cpp](src/Sonido.cpp) | Mezcla los motores según el acelerador, la velocidad y la altura. Reproduce cada disparo, impacto o explosión cuando ocurre y ubica el fuego cruzado en estéreo. |
 | [FlotaBritanica.cpp](src/FlotaBritanica.cpp) | Contiene los nueve perfiles, la escala de sus fuselajes y los puntos de giro de las palas. |

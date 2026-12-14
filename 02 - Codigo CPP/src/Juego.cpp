@@ -1,4 +1,5 @@
 #include "Juego.h"
+#include "RutaDeEvacuacion.h"
 #include "VistaDelDuelo.h"
 
 #include <algorithm>
@@ -63,10 +64,14 @@ Juego::Juego(const std::filesystem::path& carpetaArte)
 	dibujo(ventana, carpetaArte),
 	tablero(carpetaArte / "Tablero.png"),
 	pucara(dibujo.posesDelPucara()),
+	convoy(RutaDeEvacuacion::destino, RutaDeEvacuacion::velocidad),
+	encuentro(&convoy),
 	sonido(carpetaArte.parent_path() / "sonidos")
 {
 	ventana.setKeyRepeatEnabled(false);
 	ventana.setFramerateLimit(60);
+	tamanoVista = vistaParaVentana(ventana.getSize());
+	reiniciarVuelo(false);
 }
 
 void Juego::ejecutar()
@@ -128,14 +133,32 @@ void Juego::procesarEventos()
 		}
 		if (const auto* tecla = evento->getIf<sf::Event::KeyPressed>())
 		{
-			if (tecla->scancode == sf::Keyboard::Scancode::Escape)
+			using Tecla = sf::Keyboard::Scancode;
+			if (tecla->scancode == Tecla::Escape)
 			{
 				ventana.close();
 				return;
 			}
-			if (tecla->scancode == sf::Keyboard::Scancode::B)
+			if (tecla->scancode == Tecla::F2)
+			{
+				reiniciarVuelo(!vueloLibre);
+				continue;
+			}
+			if (!vueloLibre)
+			{
+				const bool iniciar = tecla->scancode == Tecla::Enter && mision.fase != PantallaMision::Vuelo;
+				const bool reintentar = tecla->scancode == Tecla::R && mision.fase != PantallaMision::Introduccion;
+				if (iniciar || reintentar)
+				{
+					reiniciarVuelo(false, PantallaMision::Vuelo);
+					continue;
+				}
+				if (mision.fase != PantallaMision::Vuelo)
+					continue;
+			}
+			if (tecla->scancode == Tecla::B)
 				bombaPendiente = true;
-			if (tecla->scancode == sf::Keyboard::Scancode::Space)
+			if (tecla->scancode == Tecla::Space)
 				rafagaPendiente = true;
 		}
 	}
@@ -143,20 +166,106 @@ void Juego::procesarEventos()
 
 void Juego::actualizar(float paso, sf::Vector2f mando, bool disparando)
 {
+	if (!vueloLibre && mision.fase != PantallaMision::Vuelo)
+		return;
 	const float potencia = mando.y;
 	// Izquierda gira en sentido antihorario: levanta la nariz al ir a la derecha
 	// y la baja al volver hacia la izquierda. El giro es continuo al pasar la vertical.
 	const float giro = -mando.x;
 	const auto contacto = pucara.actualizar(paso, {potencia, giro});
 	seguirAlPucara(paso);
+	if (!vueloLibre)
+		convoy.actualizar(paso);
 	// Conservamos incluso un toque que empezó y terminó entre dos pasos de simulación.
 	const bool pedirRafaga = std::exchange(rafagaPendiente, false) || disparando;
 	const auto eventos = encuentro.actualizar(paso, pucara, centroCamara, tamanoVista, pedirRafaga,
 		std::exchange(bombaPendiente, false), contacto);
+	if (!vueloLibre)
+	{
+		const bool entrego = rescate.actualizar(paso, convoy);
+		sonido.actualizarRescate(paso, rescate.posicion(), centroCamara, tamanoVista, entrego);
+	}
 	polvareda.actualizar(paso, pucara);
 	sonido.actualizarMotor(paso, pucara);
 	for (const auto& evento : eventos)
 		sonido.reproducir(evento, centroCamara, tamanoVista);
+	if (!vueloLibre)
+		actualizarMision(paso);
+}
+
+void Juego::reiniciarVuelo(bool libre, PantallaMision fase)
+{
+	sonido.pausar();
+	vueloLibre = libre;
+	mision = {};
+	mision.fase = fase;
+	convoy = ConvoyEvacuacion(RutaDeEvacuacion::destino, RutaDeEvacuacion::velocidad);
+	rescate = {};
+	if (!libre)
+		rescate.actualizar(0.f, convoy);
+	encuentro = Encuentro(libre ? nullptr : &convoy);
+	if (libre)
+		pucara.reiniciar();
+	else
+		pucara.reiniciar({convoy.cabezaX() - 5.f, alturaDelSuelo + 5.3f});
+	polvareda = {};
+	miradaHorizontal = 1.f;
+	rafagaPendiente = false;
+	bombaPendiente = false;
+	seguirAlPucara(0.f);
+	actualizarVistaDeMision();
+}
+
+void Juego::actualizarMision(float paso)
+{
+	mision.tiempo += paso;
+	actualizarVistaDeMision();
+	const int llegados = convoy.llegados();
+	if (llegados >= 2 && (llegados == convoy.posibles() || !pucara.enVuelo()))
+	{
+		mision.fase = PantallaMision::Victoria;
+		mision.resultado = llegados == 3 ? L"Llegaron los tres vehículos." : L"Llegaron dos vehículos.";
+	}
+	else if (!pucara.enVuelo())
+	{
+		mision.fase = PantallaMision::Derrota;
+		mision.resultado = L"Perdiste el Pucará durante la escolta.";
+	}
+	else if (convoy.posibles() < 2)
+	{
+		mision.fase = PantallaMision::Derrota;
+		mision.resultado = L"Se perdieron dos vehículos de evacuación.";
+	}
+	if (mision.fase != PantallaMision::Vuelo)
+		sonido.detenerMotores(); // Los últimos impactos todavía pueden sonar sobre el resultado.
+}
+
+void Juego::actualizarVistaDeMision()
+{
+	const float cabeza = convoy.cabezaX();
+	mision.tramo = RutaDeEvacuacion::tramo(cabeza);
+	mision.rescate = rescate.estado();
+	mision.progreso = convoy.progreso();
+	mision.integridadPucara = pucara.enVuelo() ? pucara.integridad() : 0;
+	const auto distancia = pucara.posicion() - sf::Vector2f{cabeza - 4.f, alturaDelSuelo};
+	mision.lejos = distancia.lengthSquared() > RutaDeEvacuacion::alcanceDeEscolta * RutaDeEvacuacion::alcanceDeEscolta;
+	mision.direccionDelConvoy = std::abs(distancia.x) < 7.f ? 0 : (distancia.x > 0.f ? -1 : 1);
+	switch (encuentro.radioDeMision())
+	{
+	case Encuentro::RadioDeMision::Silencio: mision.radio = RadioEnTablero::Silencio; break;
+	case Encuentro::RadioDeMision::Transmitiendo: mision.radio = RadioEnTablero::Transmitiendo; break;
+	case Encuentro::RadioDeMision::Interrumpida: mision.radio = RadioEnTablero::Interrumpida; break;
+	case Encuentro::RadioDeMision::Confirmada: mision.radio = RadioEnTablero::Confirmada; break;
+	}
+	if (mision.tramo != TramoDeMision::Pueblo)
+		mision.radio = RadioEnTablero::Silencio;
+	for (std::size_t i = 0; i < convoy.vehiculos().size(); ++i)
+	{
+		const auto& vehiculo = convoy.vehiculos()[i];
+		const auto estado = vehiculo.llego ? EstadoVehiculoEnTablero::Llego :
+			vehiculo.activo() ? EstadoVehiculoEnTablero::EnRuta : EstadoVehiculoEnTablero::Perdido;
+		mision.vehiculos[i] = {estado, vehiculo.integridad, ConvoyEvacuacion::integridadMaxima};
+	}
 }
 
 void Juego::seguirAlPucara(float paso)
@@ -204,12 +313,18 @@ void Juego::dibujar()
 {
 	ventana.setView(sf::View({ centroCamara.x, -centroCamara.y }, tamanoVista));
 	ventana.clear(sf::Color(94, 172, 221));
-	dibujo.paisaje(centroCamara, tamanoVista);
+	dibujo.paisaje(centroCamara, tamanoVista, !vueloLibre);
 	polvareda.dibujar(ventana);
+	if (!vueloLibre)
+		rescate.dibujar(dibujo, convoy);
 	encuentro.dibujarCombatientes(dibujo);
+	if (!vueloLibre)
+		convoy.dibujar(dibujo);
 	pucara.dibujar(dibujo);
 	encuentro.dibujarEfectos(dibujo);
 	dibujarTablero();
+	if (!vueloLibre)
+		tableroMision.dibujar(ventana, mision);
 	ventana.display();
 }
 

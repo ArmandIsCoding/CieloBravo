@@ -2,9 +2,21 @@
 
 ![Portada de Cielo Bravo. Un IA-58 Pucará plateado vira sobre los cerros de la Quebrada de Humahuaca al atardecer.](00%20-%20Arte/galeria/portada-cielo-bravo.webp)
 
-**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. Un avión de cola roja te alcanza desde atrás. Si abrís el aerofreno a tiempo, podés hacerlo pasar de largo y tenerlo en la mira. Más adelante, un tanque espera sobre la Ruta 40.
+**Cielo Bravo** es un juego de vuelo y acción en 2D ambientado en Argentina. Arrancás al mando de un IA-58 Pucará sobre la **Quebrada de Humahuaca, en Jujuy**. En la primera misión, escoltás tres vehículos de evacuación por la Ruta 40. En vuelo libre, el rival de cola roja te alcanza desde atrás y un tanque espera más adelante.
 
 **Para jugar en Windows**, abrí la solución en Visual Studio, elegí **Debug | x64** y presioná **F5**. Necesitás la carga de trabajo **Desarrollo para el escritorio con C++** y el SDK de Windows. La primera compilación descarga SFML 3.1.0. [Abrir la solución C++](02%20-%20Codigo%20CPP/CieloBravo.sln) · [Guía de compilación y depuración](02%20-%20Codigo%20CPP/README.md)
+
+## Último cruce de la Quebrada
+
+[![El Pucará escolta al Unimog, el minibús y la camioneta por la Ruta 40. Cóndor baja una caja de suministros al Unimog en marcha.](02%20-%20Codigo%20CPP/capturas/ConvoyYCondor.webp)](02%20-%20Codigo%20CPP/capturas/ConvoyYCondor.mp4)
+
+[**Ver la escolta con sonido** · MP4, 7 s, 60 fps](02%20-%20Codigo%20CPP/capturas/ConvoyYCondor.mp4)
+
+Fijate cómo se inclina el Unimog sobre el ripio y cómo el minibús y la camioneta pasan por los mismos baches. Cuando el Unimog recibe un impacto, **Cóndor** se adelanta, iguala su velocidad y baja una caja con un cable. En **0:04** se escucha la confirmación y aparece un **+1** sobre el techo. El Unimog vuelve a **4/4** sin frenar.
+
+Presioná **Enter** para iniciar la escolta. Al menos dos vehículos tienen que cruzar la meta. Cóndor, el helicóptero de la Fuerza Aérea Argentina, lleva una carga por tramo y da prioridad al vehículo más dañado que siga en marcha.
+
+En las Serranías, el Lynx y el Gazelle aparecen a baja altura. Al llegar al Pueblo, podés cortar la llamada del Scout antes de que traiga al Chinook. En la Puna, cuidá el convoy durante las pasadas del Vulcan mientras los Harrier te buscan. **R** reinicia la misión y **F2** alterna con vuelo libre.
 
 ## Dogfight, pasada del Vulcan y desembarco
 
@@ -60,13 +72,15 @@ El alabeo tiene **72 cuadros**, uno cada **5°**. Para verlo en vuelo, arrancá 
 
 ## Los encuentros
 
-El rival de cola roja sigue volando y conserva el daño al salir de cuadro. Seguí la flecha del borde para encontrarlo otra vez. En la puna, el tanque anuncia dos abanicos con la misma abertura. Las marcas ámbar muestran por dónde podés entrar antes de que salgan los proyectiles. [Cómo jugar el duelo de la Ruta 40](02%20-%20Codigo%20CPP/README.md#el-duelo-de-la-ruta-40)
+En vuelo libre, el rival de cola roja sigue volando y conserva el daño al salir de cuadro. Seguí la flecha del borde para encontrarlo otra vez. En la puna, el tanque anuncia dos abanicos con la misma abertura. Las marcas ámbar muestran por dónde podés entrar antes de que salgan los proyectiles. [Cómo jugar el duelo de la Ruta 40](02%20-%20Codigo%20CPP/README.md#el-duelo-de-la-ruta-40-en-vuelo-libre)
 
 [Ver la pasada con el rival y los dos abanicos en la Ruta 40 (MP4 con sonido)](02%20-%20Codigo%20CPP/capturas/DueloRuta40.mp4)
 
 En vuelo rasante, el paso del Pucará levanta una polvareda sobre el terraplén. Entre los cardones avanzan dos bandos. Los soldados con banda celeste te cubren con trazadoras finas del mismo color. Los de casco oscuro y banda roja atacan a tus tropas y también al Pucará si pasa cerca.
 
-Un anillo ámbar anticipa el fuego rival. Los Harrier disparan ráfagas cortas y los helicópteros de apoyo hacen tiros individuales. Las balas enemigas tienen forma de rombo coral y las bombas del Vulcan dejan una estela rojiza. Si un proyectil alcanza el centro del fuselaje, se apaga una de las tres luces de integridad del tablero.
+En vuelo rasante, el Lynx te tira tres rombos en línea y el Gazelle abre un abanico de dos. En tierra, el escudo dorado del Sea King protege a un soldado y el Wessex cubre a su infantería. Si aparecen tres ondas violetas sobre el Scout, está llamando refuerzos. Podés interrumpirlo antes de que termine la transmisión. [Cómo reconocer cada encuentro](02%20-%20Codigo%20CPP/README.md#aeronaves-de-la-patrulla)
+
+Un anillo ámbar anticipa el fuego rival. Las balas enemigas tienen forma de rombo coral y las bombas del Vulcan dejan una estela rojiza. Si un proyectil alcanza el centro del fuselaje, se apaga una de las tres luces de integridad del tablero.
 
 ![El Pucará remonta sobre la Ruta 40. Las ráfagas se distinguen por la separación entre los grupos de disparos y tres bombas dejan estelas curvas a distintas alturas.](00%20-%20Arte/galeria/captura-pasada.webp)
 

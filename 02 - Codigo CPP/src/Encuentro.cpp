@@ -1,4 +1,5 @@
 #include "Encuentro.h"
+#include "ConvoyEvacuacion.h"
 #include "Pucara.h"
 #include "VistaDelDuelo.h"
 
@@ -72,19 +73,26 @@ float contactoConAeronave(sf::Vector2f inicio, sf::Vector2f tramo, float radio, 
 }
 }
 
-Encuentro::Encuentro()
+Encuentro::Encuentro(ConvoyEvacuacion* convoy)
     : columnas{{
         {Tipo::Avion, false, 0.f, 0.f, 0.f, {}, {}, {}},
         {Tipo::Tanque, false, -0.8f, 11.75f, 15.f, {0.32f, -0.07f}, {2.03f, 0.83f}, {}},
         {Tipo::Infanteria, true, 0.48f, -1.5f, 10.5f, {}, {0.47f, alturaTropa}, {}},
         {Tipo::Infanteria, false, -0.39f, 5.3f, 11.3f, {}, {0.47f, alturaTropa}, {}},
         {Tipo::Refuerzos, false, 0.f, 0.f, 0.f, {}, {0.47f, alturaTropa}, {}}
-    }}
+    }}, convoy(convoy)
 {
+    if (convoy)
+    {
+        reservarZonaDelDuelo = false;
+        ubicarTropasDeLaMision();
+    }
 }
 
 bool Encuentro::patrullaPuedeDisparar(const sf::FloatRect& vista) const
 {
+    if (convoy)
+        return true;
     return respiro <= 0.f && !tanque.enDescanso() && (!reservarZonaDelDuelo
         || (treguaDePatrulla <= 0.f && !(tanque.presente() && vista.contains(tanque.posicion()))));
 }
@@ -108,25 +116,30 @@ void Encuentro::desembarcarSoldado(sf::Vector2f pies, bool marchaALaDerecha)
     soldado.espera = 0.85f;
 }
 
-void Encuentro::avanzarAeronave(Combatiente& unidad, std::int64_t indice, float paso, const Pucara& pucara,
+void Encuentro::dispararDesdePatrulla(sf::Vector2f boca, sf::Vector2f velocidad)
+{
+    disparoDeBando(boca, velocidad, Origen::Rival, 3.6f);
+    sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, boca});
+}
+
+void Encuentro::avanzarAeronave(Combatiente& unidad, float paso, const Pucara& pucara,
                                 const sf::FloatRect& vista, bool permiteFuego)
 {
     unidad.posicionAnterior = unidad.posicion;
     unidad.brilloDeImpacto = std::max(0.f, unidad.brilloDeImpacto - 6.f * paso);
+    unidad.destello = std::max(0.f, unidad.destello - paso);
     if (auto* caza = std::get_if<RivalDeDuelo>(&unidad.maniobra))
     {
         const auto tiro = caza->actualizar(paso, pucara, permiteFuego && vista.contains(caza->bocaDeTiro()));
         unidad.posicion = caza->posicion();
         unidad.rumbo = caza->direccion().angle().asDegrees();
         if (tiro && vista.contains(caza->bocaDeTiro()))
-        {
-            disparoDeBando(caza->bocaDeTiro(), *tiro * 18.f, Origen::Rival, 3.6f);
-            sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, caza->bocaDeTiro()});
-        }
+            dispararDesdePatrulla(caza->bocaDeTiro(), *tiro * 18.f);
     }
     else if (auto* pasada = std::get_if<PasadaVulcan>(&unidad.maniobra))
     {
-        if (pasada->actualizar(paso, vista, permiteFuego))
+        const auto zonaDeSuelta = convoy ? sf::FloatRect({convoy->cabezaX() - 8.f, alturaDelSuelo}, {37.f, 23.f}) : vista;
+        if (pasada->actualizar(paso, zonaDeSuelta, permiteFuego))
         {
             const auto vuelo = pasada->velocidad();
             Efecto bomba{Imagen::Bomba, pasada->bodega(), {vuelo.x, -1.25f}, 0.f,
@@ -139,27 +152,39 @@ void Encuentro::avanzarAeronave(Combatiente& unidad, std::int64_t indice, float 
     }
     else if (auto* desembarco = std::get_if<DesembarcoChinook>(&unidad.maniobra))
     {
-        if (const auto pies = desembarco->actualizar(paso, vista.position.y <= alturaDelSuelo + 0.1f))
+        if (const auto pies = desembarco->actualizar(paso, convoy || vista.position.y <= alturaDelSuelo + 0.1f))
             desembarcarSoldado(*pies, !unidad.derecha);
         unidad.posicion = desembarco->posicion();
     }
-    else
+    else if (auto* rasante = std::get_if<HostigamientoRasante>(&unidad.maniobra))
     {
-        const float fase = static_cast<float>(tiempoDeMarcha) * 1.4f + static_cast<float>(indice % 9);
-        const float onda = std::sin(fase);
-        float avance = perfilAereo(unidad.modelo).rapidez;
-        float altura = 0.46f * onda;
-        switch (unidad.modelo)
+        if (const auto tiro = rasante->actualizar(paso, pucara, vista, permiteFuego))
+            dispararDesdePatrulla(rasante->boca(), *tiro);
+        unidad.posicion = rasante->posicion();
+        unidad.rumbo = rasante->rumbo();
+    }
+    else if (auto* escolta = std::get_if<Escolta>(&unidad.maniobra))
+        avanzarEscolta(unidad, *escolta, paso, vista, permiteFuego);
+    else if (auto* scout = std::get_if<RadioDelScout>(&unidad.maniobra))
+    {
+        const float antes = scout->aviso();
+        if (scout->actualizar(paso, pucara, vista, !esperaDeRefuerzo))
         {
-        case ModeloAereo::SeaKing: avance *= 0.6f + 0.4f * onda; break;
-        case ModeloAereo::Wessex:  altura = 0.18f * onda; break;
-        case ModeloAereo::Lynx:    avance *= 1.2f + 0.55f * onda; break;
-        case ModeloAereo::Gazelle: altura = 1.4f * std::sin(fase * 0.75f); break;
-        case ModeloAereo::Scout:   avance *= 0.45f + 0.8f * std::max(0.f, onda); break;
-        default: break;
+            esperaDeRefuerzo = 0.85f;
+            unidad.destello = 0.65f;
+            radioDeLaEscolta = RadioDeMision::Confirmada;
+            sonidosDelPaso.push_back({TipoDeSonido::RadioConfirmada, scout->posicion()});
         }
-        unidad.posicion.x += (unidad.derecha ? avance : -avance) * paso;
-        unidad.posicion.y = unidad.alturaDePasada + altura;
+        else if (scout->aviso() > 0.f)
+        {
+            radioDeLaEscolta = RadioDeMision::Transmitiendo;
+            if (antes < 0.18f && scout->aviso() >= 0.18f)
+                sonidosDelPaso.push_back({TipoDeSonido::RadioDetectada, scout->posicion()});
+        }
+        else if (antes > 0.f)
+            radioDeLaEscolta = RadioDeMision::Interrumpida;
+        unidad.posicion = scout->posicion();
+        unidad.rumbo = scout->rumbo();
     }
 }
 
@@ -173,11 +198,15 @@ void Encuentro::moverPatrulla(float paso, Columna& patrulla, const sf::FloatRect
     const bool permiteFuego = pucara.enVuelo() && patrullaPuedeDisparar(vista);
     for (auto& [indice, unidad] : patrulla.puestos)
         if (unidad.resistencia > 0)
-            avanzarAeronave(unidad, indice, paso, pucara, vista, permiteFuego);
+            avanzarAeronave(unidad, paso, pucara, vista, permiteFuego);
     std::erase_if(patrulla.puestos, [&](const auto& puesto) {
         const auto& unidad = puesto.second;
         if (unidad.resistencia <= 0)
+        {
+            if (unidad.modelo == ModeloAereo::Scout && radioDeLaEscolta != RadioDeMision::Confirmada)
+                radioDeLaEscolta = RadioDeMision::Interrumpida;
             return true;
+        }
         if (const auto* caza = std::get_if<RivalDeDuelo>(&unidad.maniobra))
         {
             const float margen = caza->enRetirada() ? 4.f : 48.f;
@@ -186,21 +215,63 @@ void Encuentro::moverPatrulla(float paso, Columna& patrulla, const sf::FloatRect
         }
         if (const auto* pasada = std::get_if<PasadaVulcan>(&unidad.maniobra); pasada && pasada->terminada())
             return true;
+        if (const auto* escolta = std::get_if<Escolta>(&unidad.maniobra); escolta && escolta->vuelo.terminada())
+            return true;
+        if (convoy)
+            return std::abs(unidad.posicion.x - convoy->cabezaX()) > 86.f;
         return unidad.posicion.x < izquierda - 16.f || unidad.posicion.x > derecha + 16.f;
     });
 
     if (!pucara.enVuelo())
+    {
+        esperaDeRefuerzo.reset();
         return;
+    }
+    if (convoy)
+    {
+        programarPatrullaDeMision(paso, patrulla, vista, pucara);
+        return;
+    }
     hastaSiguienteAeronave -= paso;
+    if (esperaDeRefuerzo)
+    {
+        *esperaDeRefuerzo -= paso;
+        // Los refuerzos pueden entrar durante la tregua; sus armas respetan el descanso del duelo.
+        if (*esperaDeRefuerzo <= 0.f && patrulla.puestos.size() < 3)
+        {
+            const auto modelo = vista.position.y <= alturaDelSuelo + 0.1f
+                ? ModeloAereo::Chinook : ModeloAereo::HarrierGR3;
+            incorporarAeronave(patrulla, modelo, vista, pucara).destello = 2.f;
+            esperaDeRefuerzo.reset();
+            hastaSiguienteAeronave = std::max(hastaSiguienteAeronave, 2.1f);
+        }
+        return; // La llamada reserva la próxima plaza libre, sin saltar una patrulla regular.
+    }
     if (hastaSiguienteAeronave > 0.f || patrulla.puestos.size() >= 3)
         return;
-    auto& unidad = patrulla.puestos[numeroDePasada];
-    unidad.modelo = orden[static_cast<std::size_t>(numeroDePasada) % orden.size()];
-    const auto& perfil = perfilAereo(unidad.modelo);
+    incorporarAeronave(patrulla, orden[siguienteModelo], vista, pucara);
+    siguienteModelo = (siguienteModelo + 1) % orden.size();
+    hastaSiguienteAeronave = 4.2f;
+}
+
+Encuentro::Combatiente& Encuentro::incorporarAeronave(Columna& patrulla, ModeloAereo modelo,
+                                                     const sf::FloatRect& vista, const Pucara& pucara,
+                                                     std::optional<sf::Vector2f> entrada)
+{
+    auto& unidad = patrulla.puestos[numeroDePasada++];
+    unidad.modelo = modelo;
+    const auto& perfil = perfilAereo(modelo);
     unidad.derecha = pucara.sentidoDeVuelo() < 0.f;
-    unidad.alturaDePasada = std::clamp(alturaDelSuelo + perfil.altura, vista.position.y + vista.size.y * 0.17f,
-                                      vista.position.y + vista.size.y * 0.82f);
-    unidad.posicion = {unidad.derecha ? izquierda - 4.f : derecha + 4.f, unidad.alturaDePasada};
+    // Cuando el terreno queda fuera de cuadro, el Scout patrulla la franja de vuelo del jugador.
+    const float franjaInferior = modelo == ModeloAereo::Scout && vista.position.y > alturaDelSuelo + 0.1f ? 0.42f : 0.17f;
+    const float altura = std::clamp(alturaDelSuelo + perfil.altura, vista.position.y + vista.size.y * franjaInferior,
+                                    vista.position.y + vista.size.y * 0.82f);
+    unidad.posicion = {vista.position.x + (unidad.derecha ? -4.f : vista.size.x + 4.f), altura};
+    if (entrada)
+    {
+        unidad.posicion = *entrada;
+        unidad.derecha = false;
+    }
     unidad.posicionAnterior = unidad.posicion;
     unidad.rumbo = unidad.derecha ? 0.f : 180.f;
     if (unidad.modelo == ModeloAereo::SeaHarrier || unidad.modelo == ModeloAereo::HarrierGR3)
@@ -209,11 +280,18 @@ void Encuentro::moverPatrulla(float paso, Columna& patrulla, const sf::FloatRect
         unidad.maniobra.emplace<PasadaVulcan>().iniciar(unidad.posicion, unidad.derecha, vista.size.x);
     else if (unidad.modelo == ModeloAereo::Chinook)
         unidad.maniobra.emplace<DesembarcoChinook>().iniciar(unidad.posicion, unidad.derecha);
+    else if (modelo == ModeloAereo::Lynx || modelo == ModeloAereo::Gazelle)
+    {
+        auto& rasante = unidad.maniobra.emplace<HostigamientoRasante>();
+        rasante.iniciar(modelo, unidad.posicion, unidad.derecha);
+        unidad.posicion = unidad.posicionAnterior = rasante.posicion();
+    }
+    else if (modelo == ModeloAereo::SeaKing || modelo == ModeloAereo::Wessex)
+        unidad.maniobra.emplace<Escolta>().vuelo.iniciar(modelo, unidad.posicion, unidad.derecha);
+    else if (modelo == ModeloAereo::Scout)
+        unidad.maniobra.emplace<RadioDelScout>().iniciar(unidad.posicion, unidad.derecha);
     unidad.resistencia = perfil.resistencia;
-    unidad.espera = 0.9f;
-    unidad.presente = true;
-    ++numeroDePasada;
-    hastaSiguienteAeronave = 4.2f;
+    return unidad;
 }
 
 void Encuentro::moverCombatientes(float paso, const sf::FloatRect& vista, const Pucara& pucara)
@@ -234,6 +312,8 @@ void Encuentro::moverCombatientes(float paso, const sf::FloatRect& vista, const 
                 unidad.posicion.x += unidad.marcha * paso;
             continue;
         }
+        if (convoy)
+            continue;
         if (reservarZonaDelDuelo && columna.tipo == Tipo::Tanque)
         {
             columna.puestos.clear();
@@ -279,17 +359,14 @@ std::optional<sf::Vector2f> Encuentro::buscarObjetivo(const Columna& columna, co
     auto alAlcance = [&](sf::Vector2f punto) {
         const sf::Vector2f delta = punto - desde;
         const float distancia = delta.lengthSquared();
-        if (!vista.contains(punto) || distancia < 2.f || distancia > alcance * alcance)
-            return false;
-        // Cada escuadrilla dispara hacia delante durante su pasada.
-        if (columna.tipo != Tipo::Avion)
-            return true;
-        const float adelante = tirador.derecha ? delta.x : -delta.x;
-        return adelante > 1.f && std::abs(delta.y) < 1.5f * adelante;
+        return vista.contains(punto) && distancia >= 2.f && distancia <= alcance * alcance;
     };
     std::optional<sf::Vector2f> objetivo;
     float mejorDistancia = alcance * alcance;
-    const bool puedeBuscarAlPucara = !reservarZonaDelDuelo || columna.tipo == Tipo::Avion
+    if (convoy && !columna.aliada)
+        if (const auto vehiculo = objetivoEnElConvoy(desde))
+            return vehiculo;
+    const bool puedeBuscarAlPucara = !reservarZonaDelDuelo
         || (columna.tipo == Tipo::Refuerzos && patrullaPuedeDisparar(vista));
     if (puedeBuscarAlPucara && !columna.aliada && pucara.enVuelo() && alAlcance(pucara.posicion()))
     {
@@ -320,33 +397,24 @@ std::optional<sf::Vector2f> Encuentro::buscarObjetivo(const Columna& columna, co
 sf::Vector2f Encuentro::bocaDeTiro(const Columna& columna, const Combatiente& unidad)
 {
     const float sentido = unidad.derecha ? 1.f : -1.f;
-    switch (columna.tipo)
-    {
-    case Tipo::Avion:
-    {
-        const auto caja = perfilAereo(unidad.modelo).tamanoDeColision;
-        return unidad.posicion + sf::Vector2f{sentido * caja.x * 0.5f, -0.13f};
-    }
-    case Tipo::Tanque: return TanqueDeDuelo::bocaEn(unidad.posicion, unidad.derecha);
-    default: return unidad.posicion + sf::Vector2f{sentido * 0.34f, 0.04f};
-    }
+    if (columna.tipo == Tipo::Tanque)
+        return TanqueDeDuelo::bocaEn(unidad.posicion, unidad.derecha);
+    return unidad.posicion + sf::Vector2f{sentido * 0.34f, 0.04f};
 }
 
 void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vista)
 {
     const float intensidad = std::clamp(static_cast<float>((tiempoDeMarcha - 5.0) / 20.0), 0.f, 1.f);
+    const auto zonaDeTierra = convoy ? vistaDelConvoy() : vista;
     for (auto& columna : columnas)
     {
-        // Las patrullas se ven desde el comienzo. Dejan la primera pasada y
-        // el hueco entre los abanicos a los dos protagonistas del duelo.
-        const bool patrullaEnEspera = columna.tipo == Tipo::Avion && !patrullaPuedeDisparar(vista);
+        if (columna.tipo == Tipo::Avion)
+            continue; // Cada piloto decide si dispara mientras avanza su maniobra.
         for (auto& [indice, unidad] : columna.puestos)
         {
             unidad.destello = std::max(0.f, unidad.destello - paso);
-            if (!std::holds_alternative<std::monostate>(unidad.maniobra))
-                continue; // Su maniobra ya gestionó la descarga o el desembarco de este paso.
-            if (unidad.resistencia == 0 || !vista.contains(unidad.posicion)
-                || respiro > 0.f || tanque.enDescanso() || patrullaEnEspera)
+            if (unidad.resistencia == 0 || !zonaDeTierra.contains(unidad.posicion)
+                || respiro > 0.f || tanque.enDescanso())
             {
                 unidad.aviso = 0.f;
                 continue;
@@ -354,7 +422,7 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
             if (unidad.aviso > 0.f)
             {
                 unidad.aviso -= paso;
-                if (unidad.aviso <= 0.f && vista.contains(bocaDeTiro(columna, unidad)))
+                if (unidad.aviso <= 0.f && zonaDeTierra.contains(bocaDeTiro(columna, unidad)))
                 {
                     lanzarSalva(columna, unidad);
                     unidad.destello = 0.16f;
@@ -366,14 +434,13 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
             unidad.espera -= paso;
             if (unidad.espera > 0.f)
                 continue;
-            const auto objetivo = buscarObjetivo(columna, unidad, pucara, vista);
+            const auto objetivo = buscarObjetivo(columna, unidad, pucara, zonaDeTierra);
             if (!objetivo)
             {
                 unidad.espera = 0.12f;
                 continue;
             }
-            if (columna.tipo != Tipo::Avion)
-                unidad.derecha = objetivo->x >= unidad.posicion.x;
+            unidad.derecha = objetivo->x >= unidad.posicion.x;
             const auto delta = *objetivo - bocaDeTiro(columna, unidad);
             if (delta.lengthSquared() > 0.01f)
             {
@@ -384,10 +451,11 @@ void Encuentro::atacar(float paso, const Pucara& pucara, const sf::FloatRect& vi
     }
 }
 
-void Encuentro::disparoDeBando(sf::Vector2f boca, sf::Vector2f velocidad, Origen origen, float duracion)
+void Encuentro::disparoDeBando(sf::Vector2f boca, sf::Vector2f velocidad, Origen origen, float duracion, bool amenazaAlConvoy)
 {
     Efecto tiro{Imagen::Disparo, boca, velocidad, velocidad.angle().asDegrees(), 1.f};
     tiro.origen = origen;
+    tiro.amenazaAlConvoy = amenazaAlConvoy;
     tiro.tiempoRestante = duracion;
     efectos.push_back(tiro);
 }
@@ -459,8 +527,9 @@ void Encuentro::lanzarSalva(const Columna& columna, const Combatiente& unidad)
 {
     const auto boca = bocaDeTiro(columna, unidad);
     sonidosDelPaso.push_back({TipoDeSonido::DisparoAjeno, boca});
-    const float rapidez = columna.aPie() ? 6.8f : 9.f;
-    disparoDeBando(boca, unidad.direccionDeTiro * rapidez, columna.aliada ? Origen::Aliado : Origen::Rival, 3.6f);
+    const bool amenaza = convoy && !columna.aliada;
+    const float rapidez = amenaza ? 10.f : (columna.aPie() ? 6.8f : 9.f);
+    disparoDeBando(boca, unidad.direccionDeTiro * rapidez, columna.aliada ? Origen::Aliado : Origen::Rival, 3.6f, amenaza);
 }
 
 void Encuentro::lanzar(Imagen imagen, const Pucara& pucara)
@@ -616,6 +685,27 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
         }
     }
 
+    std::optional<std::size_t> vehiculoAlcanzado;
+    if (convoy && efecto.origen == Origen::Rival && (esBomba || efecto.amenazaAlConvoy))
+    {
+        const auto& vehiculos = convoy->vehiculos();
+        for (std::size_t i = 0; i < vehiculos.size(); ++i)
+        {
+            const auto& vehiculo = vehiculos[i];
+            if (!vehiculo.activo())
+                continue;
+            const auto mitad = ConvoyEvacuacion::semiextension(i);
+            const auto avance = vehiculo.centro - vehiculo.centroAnterior;
+            const float contacto = fraccionDeContacto(inicio, tramo - avance, radio,
+                vehiculo.centroAnterior - mitad, vehiculo.centroAnterior + mitad);
+            if (contacto < primerContacto)
+            {
+                primerContacto = contacto;
+                vehiculoAlcanzado = i;
+            }
+        }
+    }
+
     enum class BlancoDeDuelo { Ninguno, Avion, Tanque };
     auto blancoDeDuelo = BlancoDeDuelo::Ninguno;
     if (proyectilAliado && rival.activo())
@@ -684,11 +774,28 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
             return true;
         }
     }
+    if (vehiculoAlcanzado)
+    {
+        const auto punto = inicio + tramo * primerContacto;
+        if (esBomba)
+            detonarBombaRival(efecto, punto, pucara, vehiculoAlcanzado);
+        else
+        {
+            danarVehiculo(*vehiculoAlcanzado, 1, punto);
+            efecto = crearImpacto(punto, anchoImpacto, TipoDeSonido::Impacto);
+        }
+        return true;
+    }
     if (blanco)
     {
         if (esBomba && efecto.origen == Origen::Rival)
         {
             detonarBombaRival(efecto, puntoImpacto, pucara);
+            return true;
+        }
+        if (!esBomba && columnaBlanco->aPie() && !columnaBlanco->aliada && absorberConEscudo(*blanco))
+        {
+            efecto = crearImpacto(puntoImpacto, anchoImpacto, TipoDeSonido::Impacto);
             return true;
         }
         if (auto* caza = std::get_if<RivalDeDuelo>(&blanco->maniobra))
@@ -726,13 +833,32 @@ bool Encuentro::avanzarProyectil(Efecto& efecto, float paso, Pucara& pucara, sf:
 
     // La bomba puede seguir cayendo fuera de cámara. La ráfaga se retira al salir del margen.
     const sf::Vector2f distancia = efecto.posicion - centroCamara;
-    return esBomba || (std::abs(distancia.x) <= tamanoVista.x * 0.55f
+    const bool sigueEnLaEscolta = convoy && (efecto.amenazaAlConvoy || efecto.origen == Origen::Aliado)
+        && vistaDelConvoy().contains(efecto.posicion);
+    return esBomba || sigueEnLaEscolta
+        || (std::abs(distancia.x) <= tamanoVista.x * 0.55f
                        && std::abs(distancia.y) <= tamanoVista.y * 0.55f);
 }
 
-void Encuentro::detonarBombaRival(Efecto& bomba, sf::Vector2f punto, Pucara& pucara)
+void Encuentro::detonarBombaRival(Efecto& bomba, sf::Vector2f punto, Pucara& pucara,
+                                 std::optional<std::size_t> impactoDirecto)
 {
     constexpr float radio = 1.2f;
+    if (convoy)
+    {
+        const auto& vehiculos = convoy->vehiculos();
+        for (std::size_t i = 0; i < vehiculos.size(); ++i)
+        {
+            const auto mitad = ConvoyEvacuacion::semiextension(i);
+            const auto centro = vehiculos[i].centro;
+            if (!vehiculos[i].activo())
+                continue;
+            if (impactoDirecto == i)
+                danarVehiculo(i, 2, punto);
+            else if ((punto - puntoMasCercano(punto, centro - mitad, centro + mitad)).lengthSquared() <= radio * radio)
+                danarVehiculo(i, 1, punto);
+        }
+    }
     for (auto& columna : columnas)
         if (columna.aliada)
             for (auto& [indice, unidad] : columna.puestos)
@@ -755,12 +881,15 @@ std::span<const EventoSonoro> Encuentro::actualizar(float paso, Pucara& pucara, 
         reiniciarCargador();
     }
     const sf::FloatRect vista(centroCamara - tamanoVista / 2.f, tamanoVista);
-    avanzarDuelo(paso, pucara, vista);
-    // Si quedó un tanque atrás, recuperamos el tráfico del resto del valle;
-    // al volver al puesto siguen allí el mismo tanque y el daño que recibió.
-    reservarZonaDelDuelo = duelo != FaseDelDuelo::Superado
-        && (rival.activo() || !tanqueDesplegado || !tanque.presente()
-            || std::abs(tanque.posicion().x - centroCamara.x) < tamanoVista.x * 0.5f + 20.f);
+    if (!convoy)
+    {
+        avanzarDuelo(paso, pucara, vista);
+        // Si quedó un tanque atrás, recuperamos el tráfico del resto del valle;
+        // al volver al puesto siguen allí el mismo tanque y el daño que recibió.
+        reservarZonaDelDuelo = duelo != FaseDelDuelo::Superado
+            && (rival.activo() || !tanqueDesplegado || !tanque.presente()
+                || std::abs(tanque.posicion().x - centroCamara.x) < tamanoVista.x * 0.5f + 20.f);
+    }
     moverCombatientes(paso, vista, pucara);
     atacar(paso, pucara, vista);
     esperaBomba -= paso;
@@ -815,6 +944,20 @@ void Encuentro::dibujarCombatientes(Dibujo& dibujo) const
                     dibujo.avisoDeDisparo(caza->bocaDeTiro(), caza->aviso());
                 if (const auto* pasada = std::get_if<PasadaVulcan>(&unidad.maniobra); pasada && pasada->aviso() > 0.f)
                     dibujo.avisoDeDisparo(pasada->bodega(), pasada->aviso());
+                if (const auto* rasante = std::get_if<HostigamientoRasante>(&unidad.maniobra); rasante && rasante->aviso() > 0.f)
+                    dibujo.avisoDeDisparo(rasante->boca(), rasante->aviso());
+                if (const auto* escolta = std::get_if<Escolta>(&unidad.maniobra))
+                {
+                    if (escolta->vuelo.aviso() > 0.f)
+                        dibujo.avisoDeDisparo(escolta->vuelo.boca(), escolta->vuelo.aviso());
+                    if (escolta->vuelo.escudoActivo())
+                        if (const auto* tropa = soldadoEn(escolta->tropa))
+                            dibujo.escudoDeTropa(unidad.posicion, tropa->posicion);
+                }
+                if (unidad.destello > 0.f)
+                    dibujo.senalDeRadio(unidad.posicion, 1.f);
+                else if (const auto* scout = std::get_if<RadioDelScout>(&unidad.maniobra); scout && scout->aviso() > 0.f)
+                    dibujo.senalDeRadio(unidad.posicion, scout->aviso());
             }
             else
             {

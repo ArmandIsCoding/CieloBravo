@@ -12,6 +12,19 @@ namespace
 {
 using Estado = sf::SoundSource::Status;
 
+struct Mezcla
+{
+    float proximidad;
+    float paneo;
+};
+
+Mezcla ubicar(sf::Vector2f posicion, sf::Vector2f camara, sf::Vector2f vista)
+{
+    const float x = (posicion.x - camara.x) / std::max(1.f, vista.x * 0.5f);
+    const float y = (posicion.y - camara.y) / std::max(1.f, vista.y * 0.5f);
+    return {std::clamp((1.72f - std::hypot(x, y)) / 1.3f, 0.f, 1.f), std::clamp(x, -1.f, 1.f) * 0.75f};
+}
+
 void prepararVoces(std::vector<sf::Sound>& voces, const sf::SoundBuffer& muestra, unsigned cantidad)
 {
     voces.reserve(cantidad);
@@ -55,7 +68,10 @@ Sonido::Sonido(const std::filesystem::path& carpetaSonidos)
       muestraRasante(carpetaSonidos / "Rasante.wav"),
       muestraDisparo(carpetaSonidos / "Disparo.wav"),
       muestraImpacto(carpetaSonidos / "Impacto.wav"),
-      muestraExplosion(carpetaSonidos / "Explosion.wav")
+      muestraExplosion(carpetaSonidos / "Explosion.wav"),
+      muestraRadio(carpetaSonidos / "Radio.wav"),
+      muestraRescate(carpetaSonidos / "Rescate.wav"),
+      muestraEntrega(carpetaSonidos / "Entrega.wav")
 {
     // Una máquina sin salida de audio también puede ejecutar la demo.
     if (sf::PlaybackDevice::getAvailableDevices().empty())
@@ -64,7 +80,8 @@ Sonido::Sonido(const std::filesystem::path& carpetaSonidos)
     sf::Listener::setGlobalVolume(82.f);
     motor.emplace(muestraMotor);
     rasante.emplace(muestraRasante);
-    for (auto* bucle : {&*motor, &*rasante})
+    rotor.emplace(muestraRescate);
+    for (auto* bucle : {&*motor, &*rasante, &*rotor})
     {
         bucle->setSpatializationEnabled(false);
         bucle->setLooping(true);
@@ -75,6 +92,8 @@ Sonido::Sonido(const std::filesystem::path& carpetaSonidos)
     prepararVoces(tirosAjenos, muestraDisparo, 4);
     prepararVoces(impactos, muestraImpacto, 4);
     prepararVoces(explosiones, muestraExplosion, 4);
+    prepararVoces(radio, muestraRadio, 2);
+    prepararVoces(entrega, muestraEntrega, 1);
 }
 
 void Sonido::actualizarMotor(float paso, const Pucara& pucara)
@@ -84,12 +103,7 @@ void Sonido::actualizarMotor(float paso, const Pucara& pucara)
     if (!pucara.enVuelo())
     {
         if (motor->getStatus() != Estado::Stopped)
-        {
-            motor->stop();
-            rasante->stop();
-            motor->setVolume(0.f);
-            rasante->setVolume(0.f);
-        }
+            detenerMotores();
         return;
     }
 
@@ -105,14 +119,42 @@ void Sonido::actualizarMotor(float paso, const Pucara& pucara)
     ajustarBucle(*rasante, 27.f * pasada, 0.78f + 0.55f * velocidad, respuesta);
 }
 
+void Sonido::actualizarRescate(float paso, sf::Vector2f posicion, sf::Vector2f centroCamara,
+                               sf::Vector2f tamanoVista, bool entrego)
+{
+    if (!rotor)
+        return;
+    const auto [proximidad, paneo] = ubicar(posicion, centroCamara, tamanoVista);
+    // La confirmación de entrega se escucha incluso si el convoy quedó lejos.
+    if (entrego)
+        tocar(entrega, 19.f + 11.f * proximidad, 1.f, paneo * 0.5f);
+    if (proximidad == 0.f && rotor->getVolume() < 0.1f)
+    {
+        if (rotor->getStatus() == Estado::Playing)
+            rotor->pause();
+        return;
+    }
+    const float respuesta = 1.f - std::exp(-5.f * paso);
+    rotor->setPan(std::lerp(rotor->getPan(), paneo, respuesta));
+    ajustarBucle(*rotor, 15.f * proximidad, 0.96f + 0.06f * proximidad, respuesta);
+}
+
+void Sonido::detenerMotores()
+{
+    if (!motor)
+        return;
+    for (auto* bucle : {&*motor, &*rasante, &*rotor})
+    {
+        bucle->stop();
+        bucle->setVolume(0.f);
+    }
+}
+
 void Sonido::reproducir(const EventoSonoro& evento, sf::Vector2f camara, sf::Vector2f vista)
 {
     if (!motor)
         return;
-    const float x = (evento.posicion.x - camara.x) / std::max(1.f, vista.x * 0.5f);
-    const float y = (evento.posicion.y - camara.y) / std::max(1.f, vista.y * 0.5f);
-    const float proximidad = std::clamp((1.72f - std::hypot(x, y)) / 1.3f, 0.f, 1.f);
-    const float paneo = std::clamp(x, -1.f, 1.f) * 0.75f;
+    const auto [proximidad, paneo] = ubicar(evento.posicion, camara, vista);
     switch (evento.tipo)
     {
     case TipoDeSonido::DisparoPropio:
@@ -133,6 +175,12 @@ void Sonido::reproducir(const EventoSonoro& evento, sf::Vector2f camara, sf::Vec
     case TipoDeSonido::Derribo:
         tocar(explosiones, 55.f * proximidad, 1.10f, paneo);
         break;
+    case TipoDeSonido::RadioDetectada:
+        tocar(radio, 26.f * proximidad, 0.90f, paneo);
+        break;
+    case TipoDeSonido::RadioConfirmada:
+        tocar(radio, 34.f * proximidad, 1.30f, paneo);
+        break;
     }
 }
 
@@ -140,11 +188,12 @@ void Sonido::pausar()
 {
     if (!motor)
         return;
-    motor->pause();
-    rasante->pause();
-    motor->setVolume(0.f);
-    rasante->setVolume(0.f);
-    for (auto* grupo : {&tirosPropios, &tirosAjenos, &impactos, &explosiones})
+    for (auto* bucle : {&*motor, &*rasante, &*rotor})
+    {
+        bucle->pause();
+        bucle->setVolume(0.f);
+    }
+    for (auto* grupo : {&tirosPropios, &tirosAjenos, &impactos, &explosiones, &radio, &entrega})
         for (auto& voz : *grupo)
             voz.stop();
 }
